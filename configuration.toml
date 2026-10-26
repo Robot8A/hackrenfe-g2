@@ -1,0 +1,46 @@
+[storage]
+type = "filesystem"
+[storage.params]
+base_directory = "data"
+
+[[providers]]
+name = "renfe-cercanias"
+timezone = "Europe/Madrid"
+
+  [[providers.realtime]]
+  url = "https://gtfsrt.renfe.com/vehicle_positions.pb"
+  services = ["VehiclePosition"]
+  refresh_seconds = 20    # fetch every 20 s
+  frequency_minutes = 60  # one aggregated file per hour
+
+  [[providers.realtime]]
+  url = "https://gtfsrt.renfe.com/trip_updates.pb"
+  services = ["TripUpdate"]
+  refresh_seconds = 20
+
+  [[providers.realtime]]
+  url = "https://gtfsrt.renfe.com/alerts.pb"
+  services = ["Alert"]
+  refresh_seconds = 20
+
+  [[providers.static]]
+  url = "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip"
+  check_minutes = 60
+
+[[providers]]
+name = "renfe-mdldav"
+timezone = "Europe/Madrid"
+
+  [[providers.realtime]]
+  url = "https://gtfsrt.renfe.com/vehicle_positions_LD.pb"
+  services = ["VehiclePosition"]
+  refresh_seconds = 20    # fetch every 20 s
+  frequency_minutes = 60  # one aggregated file per hour
+
+  [[providers.realtime]]
+  url = "https://gtfsrt.renfe.com/trip_updates_LD.pb"
+  services = ["TripUpdate"]
+  refresh_seconds = 20
+
+  [[providers.static]]
+  url = "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip"
