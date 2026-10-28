@@ -1,0 +1,57 @@
+{
+  "version": "2026-10-26_21-50-43Z",
+  "fetched_at": "2026-10-26T22:50:43.895473+01:00",
+  "url": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip",
+  "etag": "\"6adeaa05-d4b86\"",
+  "last_modified": "Mon, 26 Oct 2026 01:16:53 GMT",
+  "files": {
+    "agency.txt": {
+      "crc": 3727781272,
+      "size": 702
+    },
+    "calendar_dates.txt": {
+      "crc": 3276976494,
+      "size": 11280438
+    },
+    "calendar.txt": {
+      "crc": 2367160459,
+      "size": 3047382
+    },
+    "routes.txt": {
+      "crc": 4223626202,
+      "size": 233064
+    },
+    "stops.txt": {
+      "crc": 3240704818,
+      "size": 354458
+    },
+    "stop_times.txt": {
+      "crc": 1635926100,
+      "size": 24159330
+    },
+    "trips.txt": {
+      "crc": 3325658098,
+      "size": 3047382
+    }
+  },
+  "tables": {
+    "agency": "renfe-mdldav/static/2026-10-26_21-50-43Z/agency.parquet",
+    "stops": "renfe-mdldav/static/2026-10-26_21-50-43Z/stops.parquet",
+    "routes": "renfe-mdldav/static/2026-10-26_21-50-43Z/routes.parquet",
+    "trips": "renfe-mdldav/static/2026-10-26_21-50-43Z/trips.parquet",
+    "stop_times": "renfe-mdldav/static/2026-10-26_21-50-43Z/stop_times.parquet",
+    "calendar": "renfe-mdldav/static/2026-10-26_21-50-43Z/calendar.parquet",
+    "calendar_dates": "renfe-mdldav/static/2026-10-26_21-50-43Z/calendar_dates.parquet"
+  },
+  "table_digests": {
+    "agency": "da59dbecc6223ca0eb3b5dd5dee65aaee7162bb3ae68b9afa7c3c08738f38781",
+    "stops": "4791c0f6581d3489d383c77369e29b1703a0dfdfed8f9c6378bb4fc0e7f0b69f",
+    "routes": "c63b1cf668c4385631c2b1241e8d630e3f848815294c786be49a95ee9a5d260c",
+    "trips": "b574f7664164df05cb3573f2c798053d5ea6bc1aeffaea6de8710bb21991be1f",
+    "stop_times": "79b19b89b0141ac6535e639f32ab8edfd67a3bb9ebece493e432cbc1e6fa1b29",
+    "calendar": "aafa5467c90eae300aa36acef600801cb3a21b60c00cbf7aed61e1e96ae6988b",
+    "calendar_dates": "e530bc84961c3f9c9fe54ad70032f71c85fed34860a9bcf68dff0c29de32de8a"
+  },
+  "route_types": [],
+  "newest_last_modified": "Mon, 26 Oct 2026 01:16:53 GMT"
+}

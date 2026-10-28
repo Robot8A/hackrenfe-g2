@@ -1,0 +1,18 @@
+{
+  "services": [
+    "VehiclePosition"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "22": {
+      "ok": 29,
+      "changed": 29,
+      "failed": 0
+    },
+    "23": {
+      "ok": 179,
+      "changed": 179,
+      "failed": 0
+    }
+  }
+}

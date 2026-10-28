@@ -1,0 +1,18 @@
+{
+  "url": "https://gtfsrt.renfe.com/trip_updates_LD.pb",
+  "services": [
+    "TripUpdate"
+  ],
+  "last_attempt": "2026-10-28T08:45:54.647255+01:00",
+  "last_success": "2026-10-28T08:45:54.647255+01:00",
+  "size": 16960,
+  "waiting_for_static": false,
+  "feed_timestamp": 1793173549,
+  "feed_age_seconds": 6,
+  "entity_count": 218,
+  "kept_count": 218,
+  "unchanged": false,
+  "static_version": "2026-10-28_01-07-48Z",
+  "last_processed_seconds": 0.009,
+  "worker_peak_memory_mb": 105
+}

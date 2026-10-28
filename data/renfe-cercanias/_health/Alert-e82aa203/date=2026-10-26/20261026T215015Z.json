@@ -1,0 +1,18 @@
+{
+  "services": [
+    "Alert"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "22": {
+      "ok": 29,
+      "changed": 1,
+      "failed": 0
+    },
+    "23": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    }
+  }
+}

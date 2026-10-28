@@ -1,0 +1,63 @@
+{
+  "version": "2026-10-26_21-51-06Z",
+  "fetched_at": "2026-10-26T22:51:06.242154+01:00",
+  "url": "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
+  "etag": "\"6adec453-f1b5a8\"",
+  "last_modified": "Mon, 26 Oct 2026 03:09:07 GMT",
+  "files": {
+    "agency.txt": {
+      "crc": 3793860501,
+      "size": 302
+    },
+    "calendar.txt": {
+      "crc": 3305028702,
+      "size": 68101
+    },
+    "routes.txt": {
+      "crc": 1092359078,
+      "size": 41169
+    },
+    "shapes.txt": {
+      "crc": 989378089,
+      "size": 4201535
+    },
+    "stops.txt": {
+      "crc": 2068239403,
+      "size": 173684
+    },
+    "stop_times.txt": {
+      "crc": 339703276,
+      "size": 275840458
+    },
+    "transfers.txt": {
+      "crc": 127902507,
+      "size": 3020
+    },
+    "trips.txt": {
+      "crc": 2268138386,
+      "size": 19982585
+    }
+  },
+  "tables": {
+    "agency": "renfe-cercanias/static/2026-10-26_21-51-06Z/agency.parquet",
+    "stops": "renfe-cercanias/static/2026-10-26_21-51-06Z/stops.parquet",
+    "routes": "renfe-cercanias/static/2026-10-26_21-51-06Z/routes.parquet",
+    "trips": "renfe-cercanias/static/2026-10-26_21-51-06Z/trips.parquet",
+    "stop_times": "renfe-cercanias/static/2026-10-26_21-51-06Z/stop_times.parquet",
+    "calendar": "renfe-cercanias/static/2026-10-26_21-51-06Z/calendar.parquet",
+    "shapes": "renfe-cercanias/static/2026-10-26_21-51-06Z/shapes.parquet",
+    "transfers": "renfe-cercanias/static/2026-10-26_21-51-06Z/transfers.parquet"
+  },
+  "table_digests": {
+    "agency": "43a9283271e62ba24033690effc9644538f8d492f3b9cf10388e2fbea3baec0c",
+    "stops": "6511fbbdd1328d8dc998d36bd72aa64eca6b1a32024fac15f2e0992e0a252476",
+    "routes": "91ad53eac6f524fb26429b5f43eec54d55a0e3db6edc179d36d7bff99f225068",
+    "trips": "e6e85e183fc5ff182f5a93978b7e785b7d339a8848a169928b88533219aab862",
+    "stop_times": "afe5c142e9d2ce96d045c57bff4c6c88b8db177fc5f46ae52a8903e346333eab",
+    "calendar": "8d1d2093d78463b8fc5b960d225f4bad5d70addb89fe91c28253b4bf8bf855c4",
+    "shapes": "f6d5be380f18721bfd45ea7fa6f71395120746903e0382df77e4f8acd1df709d",
+    "transfers": "43b36adcc4ecaf76b2bb79254a48554b7a6dce7c32a4d24cf70a451fdaa789c9"
+  },
+  "route_types": [],
+  "newest_last_modified": "Mon, 26 Oct 2026 03:09:07 GMT"
+}

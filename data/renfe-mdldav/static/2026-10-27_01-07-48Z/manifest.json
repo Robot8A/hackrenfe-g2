@@ -1,0 +1,60 @@
+{
+  "version": "2026-10-27_01-07-48Z",
+  "fetched_at": "2026-10-27T02:07:48.080669+01:00",
+  "url": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip",
+  "etag": "\"6adfebe7-d3a9a\"",
+  "last_modified": "Tue, 27 Oct 2026 00:10:15 GMT",
+  "files": {
+    "agency.txt": {
+      "crc": 3727781272,
+      "size": 702
+    },
+    "calendar_dates.txt": {
+      "crc": 2704627783,
+      "size": 11147760
+    },
+    "calendar.txt": {
+      "crc": 1682350539,
+      "size": 3041064
+    },
+    "routes.txt": {
+      "crc": 4223626202,
+      "size": 233064
+    },
+    "stops.txt": {
+      "crc": 3212094585,
+      "size": 354458
+    },
+    "stop_times.txt": {
+      "crc": 3310243620,
+      "size": 24089832
+    },
+    "trips.txt": {
+      "crc": 3534603128,
+      "size": 3041064
+    }
+  },
+  "tables": {
+    "agency": "renfe-mdldav/static/2026-10-27_01-07-48Z/agency.parquet",
+    "stops": "renfe-mdldav/static/2026-10-27_01-07-48Z/stops.parquet",
+    "routes": "renfe-mdldav/static/2026-10-27_01-07-48Z/routes.parquet",
+    "trips": "renfe-mdldav/static/2026-10-27_01-07-48Z/trips.parquet",
+    "stop_times": "renfe-mdldav/static/2026-10-27_01-07-48Z/stop_times.parquet",
+    "calendar": "renfe-mdldav/static/2026-10-27_01-07-48Z/calendar.parquet",
+    "calendar_dates": "renfe-mdldav/static/2026-10-27_01-07-48Z/calendar_dates.parquet"
+  },
+  "table_digests": {
+    "agency": "da59dbecc6223ca0eb3b5dd5dee65aaee7162bb3ae68b9afa7c3c08738f38781",
+    "stops": "1860df2f63d4c07aaf36a1b52a869d61f03f4bd158f84631e90a0fb13a6beed0",
+    "routes": "c63b1cf668c4385631c2b1241e8d630e3f848815294c786be49a95ee9a5d260c",
+    "trips": "106c00602723bb6e1f6f09f3d39ac291d592bf79487a52db24bc7eed645c62fb",
+    "stop_times": "bed41deb5261c264b648bcc8e57c4685ee75141b9c4c12c259f2a3db584e7a55",
+    "calendar": "c77aec4119fbb54b9cbf0f83a82a8b6989eb49084f6bcade587e4ddba5902954",
+    "calendar_dates": "d3ff1ead271925199f45182e8a0cc8a527c719cedb975c26a91d2169dded5704"
+  },
+  "route_types": [],
+  "previous_files": [
+    "a76f750f5b3ecab0"
+  ],
+  "newest_last_modified": "Tue, 27 Oct 2026 00:10:15 GMT"
+}
