@@ -1,2 +1,2 @@
-# hackrenfe-g3
-Hackathon Renfe Digital - Grupo 3
+# hackrenfe-g2
+Hackathon Renfe Digital - Grupo 2
