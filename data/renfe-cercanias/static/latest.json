@@ -1,66 +1,77 @@
 {
-  "version": "2026-10-27_09-07-14Z",
-  "fetched_at": "2026-10-27T10:07:14.006017+01:00",
+  "version": "2026-12-13_04-07-14Z",
+  "fetched_at": "2026-12-13T05:07:14.138902+01:00",
   "url": "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
-  "etag": "\"6ae064ce-fcbb49\"",
-  "last_modified": "Tue, 27 Oct 2026 08:46:06 GMT",
+  "etag": "\"6b1e0ca1-eff9db\"",
+  "last_modified": "Sun, 13 Dec 2026 03:10:25 GMT",
   "files": {
     "agency.txt": {
       "crc": 3793860501,
       "size": 302
     },
     "calendar.txt": {
-      "crc": 1606053926,
+      "crc": 1909922473,
       "size": 68101
     },
     "routes.txt": {
-      "crc": 4120638748,
-      "size": 41622
+      "crc": 965425985,
+      "size": 43440
     },
     "shapes.txt": {
       "crc": 989378089,
       "size": 4201535
     },
     "stops.txt": {
-      "crc": 2068239403,
-      "size": 173684
+      "crc": 1033824860,
+      "size": 174587
     },
     "stop_times.txt": {
-      "crc": 585023656,
-      "size": 289699540
+      "crc": 670860788,
+      "size": 275101615
     },
     "transfers.txt": {
       "crc": 127902507,
       "size": 3020
     },
     "trips.txt": {
-      "crc": 2952727673,
-      "size": 21125051
+      "crc": 4019595852,
+      "size": 20078168
     }
   },
   "tables": {
-    "agency": "renfe-cercanias/static/2026-10-27_09-07-14Z/agency.parquet",
-    "stops": "renfe-cercanias/static/2026-10-27_09-07-14Z/stops.parquet",
-    "routes": "renfe-cercanias/static/2026-10-27_09-07-14Z/routes.parquet",
-    "trips": "renfe-cercanias/static/2026-10-27_09-07-14Z/trips.parquet",
-    "stop_times": "renfe-cercanias/static/2026-10-27_09-07-14Z/stop_times.parquet",
-    "calendar": "renfe-cercanias/static/2026-10-27_09-07-14Z/calendar.parquet",
-    "shapes": "renfe-cercanias/static/2026-10-27_09-07-14Z/shapes.parquet",
-    "transfers": "renfe-cercanias/static/2026-10-27_09-07-14Z/transfers.parquet"
+    "agency": "renfe-cercanias/static/2026-12-13_04-07-14Z/agency.parquet",
+    "stops": "renfe-cercanias/static/2026-12-13_04-07-14Z/stops.parquet",
+    "routes": "renfe-cercanias/static/2026-12-13_04-07-14Z/routes.parquet",
+    "trips": "renfe-cercanias/static/2026-12-13_04-07-14Z/trips.parquet",
+    "stop_times": "renfe-cercanias/static/2026-12-13_04-07-14Z/stop_times.parquet",
+    "calendar": "renfe-cercanias/static/2026-12-13_04-07-14Z/calendar.parquet",
+    "shapes": "renfe-cercanias/static/2026-12-13_04-07-14Z/shapes.parquet",
+    "transfers": "renfe-cercanias/static/2026-12-13_04-07-14Z/transfers.parquet"
   },
   "table_digests": {
-    "agency": "43a9283271e62ba24033690effc9644538f8d492f3b9cf10388e2fbea3baec0c",
-    "stops": "6511fbbdd1328d8dc998d36bd72aa64eca6b1a32024fac15f2e0992e0a252476",
-    "routes": "86a77a19601467a90bf19e3ad9d650b625533645a59cfb0a4e19b44fdcc8886a",
-    "trips": "bf4c25eb0d0965de6026f772b3ccba25cbf124410ba89e65efe47faa96c24b43",
-    "stop_times": "5264f525c8abb7368cd2181621ec71871ff762334b6815b4f15b0f0dbe7a2a9f",
-    "calendar": "6ba4b1f40709a0f128ee55e2230b0bf542d3337b1092b9002087f23d0e4f9fc4",
-    "shapes": "f6d5be380f18721bfd45ea7fa6f71395120746903e0382df77e4f8acd1df709d",
-    "transfers": "43b36adcc4ecaf76b2bb79254a48554b7a6dce7c32a4d24cf70a451fdaa789c9"
+    "agency": "f0ce3191dc00d1a2e464823558268fbc2e70c16445c67d6bce16b433e4d50778",
+    "stops": "7385ecf4e81399e1de94585494cd1bcd573e7428f65c128a78328cb1886f7a29",
+    "routes": "9fb53049ad54c9360ca637bf41b7a1741f544e6ee59c458d4144fdb989502d88",
+    "trips": "6f745679fe653355f5bd4d1c2e922a803146e15c201b1863635d857d51ce1d2c",
+    "stop_times": "3d5ccbe4daa452c3f913567088f7f5abc0a61a67874b2b16469ecd401660ccd3",
+    "calendar": "ec496ccaf2cb869b4ed7e912306732d41b10b79b077c207ac5560b9e52ba712b",
+    "shapes": "a7aac9c0406da593f5b3868d9732b770c6879251f7abeb010d44cbb53bf4a044",
+    "transfers": "1b7099f0957c25facfae5d713c34cce4e0412806062cb0b0d314464452b9d369"
   },
   "route_types": [],
   "previous_files": [
+    "37299cc361082a07",
+    "6d7c370e352f0e9c",
+    "3393d84beace6eda",
+    "c0b6e4f7a74249c3",
+    "4cc573cfde25286c",
+    "6ac9753f375ac9a5",
+    "91dbcaa39ec4f519",
+    "cef53d6c4d2fd78c",
+    "09c43fc957cf3de8",
+    "9c8a69f5c7f46f23",
+    "b2f428c2239b097c",
     "a9d453eec3b769cd"
   ],
-  "newest_last_modified": "Tue, 27 Oct 2026 08:46:05 GMT"
+  "newest_last_modified": "Sun, 13 Dec 2026 03:10:25 GMT"
 }

@@ -3,16 +3,19 @@
   "services": [
     "VehiclePosition"
   ],
-  "last_attempt": "2026-10-28T08:45:55.453921+01:00",
-  "last_success": "2026-10-28T08:45:55.453921+01:00",
-  "size": 15243,
+  "last_attempt": "2026-12-13T18:31:56.305631+01:00",
+  "last_success": "2026-12-13T18:31:56.305631+01:00",
+  "size": 14565,
   "waiting_for_static": false,
-  "feed_timestamp": 1793169948,
-  "feed_age_seconds": 3607,
-  "entity_count": 217,
-  "kept_count": 217,
+  "feed_timestamp": 1797179501,
+  "feed_age_seconds": 3615,
+  "entity_count": 208,
+  "kept_count": 208,
   "unchanged": false,
-  "static_version": "2026-10-28_01-07-48Z",
-  "last_processed_seconds": 0.01,
-  "worker_peak_memory_mb": 105
+  "static_version": "2026-12-13_00-07-48Z",
+  "last_processed_seconds": 0.004,
+  "worker_peak_memory_mb": 120,
+  "skipped_overlap": 7,
+  "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /vehicle_positions_LD.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+  "last_error_at": "2026-12-09T02:59:46.551840+01:00"
 }

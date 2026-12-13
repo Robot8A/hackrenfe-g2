@@ -1,0 +1,103 @@
+{
+  "services": [
+    "VehiclePosition"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "00": {
+      "ok": 180,
+      "changed": 165,
+      "failed": 0
+    },
+    "01": {
+      "ok": 179,
+      "changed": 11,
+      "failed": 0
+    },
+    "02": {
+      "ok": 180,
+      "changed": 0,
+      "failed": 0
+    },
+    "03": {
+      "ok": 179,
+      "changed": 149,
+      "failed": 0
+    },
+    "04": {
+      "ok": 179,
+      "changed": 162,
+      "failed": 0
+    },
+    "05": {
+      "ok": 180,
+      "changed": 177,
+      "failed": 0
+    },
+    "06": {
+      "ok": 179,
+      "changed": 157,
+      "failed": 0
+    },
+    "07": {
+      "ok": 179,
+      "changed": 167,
+      "failed": 0
+    },
+    "08": {
+      "ok": 180,
+      "changed": 166,
+      "failed": 0
+    },
+    "09": {
+      "ok": 179,
+      "changed": 171,
+      "failed": 0
+    },
+    "10": {
+      "ok": 179,
+      "changed": 172,
+      "failed": 0
+    },
+    "11": {
+      "ok": 180,
+      "changed": 177,
+      "failed": 0
+    },
+    "12": {
+      "ok": 179,
+      "changed": 165,
+      "failed": 0
+    },
+    "13": {
+      "ok": 179,
+      "changed": 177,
+      "failed": 0
+    },
+    "14": {
+      "ok": 180,
+      "changed": 169,
+      "failed": 0
+    },
+    "15": {
+      "ok": 179,
+      "changed": 166,
+      "failed": 0
+    },
+    "16": {
+      "ok": 180,
+      "changed": 180,
+      "failed": 0
+    },
+    "17": {
+      "ok": 179,
+      "changed": 165,
+      "failed": 0
+    },
+    "18": {
+      "ok": 96,
+      "changed": 96,
+      "failed": 0
+    }
+  }
+}

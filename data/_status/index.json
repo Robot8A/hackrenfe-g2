@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-28T07:45:58.067402+00:00",
+  "updated": "2026-12-13T17:32:12.360396+00:00",
   "spool_gb": 0.0,
   "spool_max_gb": 10,
   "quarantined": 0,
@@ -9,9 +9,9 @@
       "services": [
         "VehiclePosition"
       ],
-      "last_success": "2026-10-28T08:45:57.062608+01:00",
-      "last_error": null,
-      "feed_age_seconds": 5,
+      "last_success": "2026-12-13T18:31:58.714537+01:00",
+      "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /vehicle_positions.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+      "feed_age_seconds": 20,
       "paused": false,
       "waiting": 0,
       "oldest_age_seconds": 0
@@ -21,9 +21,9 @@
       "services": [
         "TripUpdate"
       ],
-      "last_success": "2026-10-28T08:45:56.459267+01:00",
-      "last_error": null,
-      "feed_age_seconds": 4,
+      "last_success": "2026-12-13T18:32:04.534282+01:00",
+      "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /trip_updates.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+      "feed_age_seconds": 3,
       "paused": false,
       "waiting": 0,
       "oldest_age_seconds": 0
@@ -33,9 +33,9 @@
       "services": [
         "Alert"
       ],
-      "last_success": "2026-10-28T08:45:43.200509+01:00",
-      "last_error": null,
-      "feed_age_seconds": 1814668,
+      "last_success": "2026-12-13T18:32:00.320763+01:00",
+      "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /alerts.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+      "feed_age_seconds": 16,
       "paused": false,
       "waiting": 0,
       "oldest_age_seconds": 0
@@ -45,9 +45,9 @@
       "services": [
         "VehiclePosition"
       ],
-      "last_success": "2026-10-28T08:45:55.453921+01:00",
-      "last_error": null,
-      "feed_age_seconds": 3607,
+      "last_success": "2026-12-13T18:31:56.305631+01:00",
+      "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /vehicle_positions_LD.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+      "feed_age_seconds": 3615,
       "paused": false,
       "waiting": 0,
       "oldest_age_seconds": 0
@@ -57,9 +57,9 @@
       "services": [
         "TripUpdate"
       ],
-      "last_success": "2026-10-28T08:45:54.647255+01:00",
-      "last_error": null,
-      "feed_age_seconds": 6,
+      "last_success": "2026-12-13T18:32:08.748914+01:00",
+      "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /trip_updates_LD.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+      "feed_age_seconds": 12,
       "paused": false,
       "waiting": 0,
       "oldest_age_seconds": 0

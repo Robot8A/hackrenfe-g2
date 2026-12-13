@@ -3,16 +3,19 @@
   "services": [
     "TripUpdate"
   ],
-  "last_attempt": "2026-10-28T08:45:54.647255+01:00",
-  "last_success": "2026-10-28T08:45:54.647255+01:00",
-  "size": 16960,
+  "last_attempt": "2026-12-13T18:31:48.680405+01:00",
+  "last_success": "2026-12-13T18:31:48.680405+01:00",
+  "size": 21291,
   "waiting_for_static": false,
-  "feed_timestamp": 1793173549,
-  "feed_age_seconds": 6,
-  "entity_count": 218,
-  "kept_count": 218,
+  "feed_timestamp": 1797183102,
+  "feed_age_seconds": 7,
+  "entity_count": 277,
+  "kept_count": 277,
   "unchanged": false,
-  "static_version": "2026-10-28_01-07-48Z",
-  "last_processed_seconds": 0.009,
-  "worker_peak_memory_mb": 105
+  "static_version": "2026-12-13_00-07-48Z",
+  "last_processed_seconds": 0.004,
+  "worker_peak_memory_mb": 120,
+  "skipped_overlap": 8,
+  "last_error": "HTTPSConnectionPool(host='gtfsrt.renfe.com', port=443): Max retries exceeded with url: /trip_updates_LD.pb (Caused by NameResolutionError(\"HTTPSConnection(host='gtfsrt.renfe.com', port=443): Failed to resolve 'gtfsrt.renfe.com' ([Errno -3] Temporary failure in name resolution)\"))",
+  "last_error_at": "2026-12-09T02:58:57.399929+01:00"
 }

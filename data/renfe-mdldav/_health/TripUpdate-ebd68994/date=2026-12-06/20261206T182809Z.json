@@ -1,0 +1,33 @@
+{
+  "services": [
+    "TripUpdate"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "19": {
+      "ok": 95,
+      "changed": 95,
+      "failed": 0
+    },
+    "20": {
+      "ok": 180,
+      "changed": 180,
+      "failed": 0
+    },
+    "21": {
+      "ok": 179,
+      "changed": 179,
+      "failed": 0
+    },
+    "22": {
+      "ok": 180,
+      "changed": 179,
+      "failed": 0
+    },
+    "23": {
+      "ok": 179,
+      "changed": 144,
+      "failed": 0
+    }
+  }
+}

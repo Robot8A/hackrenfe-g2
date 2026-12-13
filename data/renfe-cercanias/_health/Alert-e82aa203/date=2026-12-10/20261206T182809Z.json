@@ -1,0 +1,128 @@
+{
+  "services": [
+    "Alert"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "00": {
+      "ok": 180,
+      "changed": 1,
+      "failed": 0
+    },
+    "01": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    },
+    "02": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    },
+    "03": {
+      "ok": 180,
+      "changed": 0,
+      "failed": 0
+    },
+    "04": {
+      "ok": 179,
+      "changed": 2,
+      "failed": 0
+    },
+    "05": {
+      "ok": 180,
+      "changed": 4,
+      "failed": 0
+    },
+    "06": {
+      "ok": 179,
+      "changed": 12,
+      "failed": 0
+    },
+    "07": {
+      "ok": 179,
+      "changed": 11,
+      "failed": 0
+    },
+    "08": {
+      "ok": 180,
+      "changed": 9,
+      "failed": 0
+    },
+    "09": {
+      "ok": 179,
+      "changed": 17,
+      "failed": 0
+    },
+    "10": {
+      "ok": 179,
+      "changed": 8,
+      "failed": 0
+    },
+    "11": {
+      "ok": 180,
+      "changed": 13,
+      "failed": 0
+    },
+    "12": {
+      "ok": 179,
+      "changed": 8,
+      "failed": 0
+    },
+    "13": {
+      "ok": 179,
+      "changed": 5,
+      "failed": 0
+    },
+    "14": {
+      "ok": 180,
+      "changed": 6,
+      "failed": 0
+    },
+    "15": {
+      "ok": 179,
+      "changed": 5,
+      "failed": 0
+    },
+    "16": {
+      "ok": 179,
+      "changed": 10,
+      "failed": 0
+    },
+    "17": {
+      "ok": 180,
+      "changed": 10,
+      "failed": 0
+    },
+    "18": {
+      "ok": 179,
+      "changed": 14,
+      "failed": 0
+    },
+    "19": {
+      "ok": 180,
+      "changed": 14,
+      "failed": 0
+    },
+    "20": {
+      "ok": 179,
+      "changed": 7,
+      "failed": 0
+    },
+    "21": {
+      "ok": 179,
+      "changed": 11,
+      "failed": 0
+    },
+    "22": {
+      "ok": 180,
+      "changed": 8,
+      "failed": 0
+    },
+    "23": {
+      "ok": 179,
+      "changed": 1,
+      "failed": 0
+    }
+  }
+}
