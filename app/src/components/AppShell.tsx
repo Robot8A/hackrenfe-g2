@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { CircleUserRound, Info, Radar, Ticket, TrainFront } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
+import { colorLinea } from "@/components/AlternativaBits";
 import { useDatos } from "@/lib/datos-context";
 import { useDemo } from "@/lib/demo-context";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 // amplía Viajar y En Vivo; el resto se muestra para situar las mejoras dentro de la app actual.
 const NAV = [
   { to: "/", label: "Viajar", icon: TrainFront, rutas: ["/", "/alternativas"] },
-  { to: "/viaje", label: "En Vivo", icon: Radar, rutas: ["/viaje", "/incidencia"] },
+  { to: "/mapa", label: "En Vivo", icon: Radar, rutas: ["/mapa", "/viaje", "/incidencia"] },
   { label: "Billetes", icon: Ticket },
   { label: "Perfil", icon: CircleUserRound },
   { label: "Ayuda", icon: Info },
@@ -18,12 +19,16 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { incidencia, setIncidencia } = useDemo();
-  const { aviso } = useDatos();
+  const { aviso, viaje } = useDatos();
   const ruta = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <div className="min-h-screen bg-neutral-300">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col bg-surface shadow-xl">
+      <div
+        className="mx-auto flex min-h-screen max-w-md flex-col bg-surface shadow-xl"
+        // El esquema del recorrido se pinta con el color de la línea del escenario.
+        style={{ "--brand-deep": colorLinea(viaje.linea) } as CSSProperties}
+      >
         {/* Franja de la demo: no forma parte de la app, controla la simulación. */}
         <div className="sticky top-0 z-40 flex items-center justify-between gap-3 bg-neutral-900 px-4 py-1.5 text-white">
           <p className="min-w-0 text-[11px] leading-tight text-white/85">Demo Grupo 2 · {aviso}</p>
@@ -76,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   <Icon className={cn("size-5", activo && "text-primary")} aria-hidden />
                   {item.label}
-                  {item.to === "/viaje" && incidencia && (
+                  {item.to === "/mapa" && incidencia && (
                     <span
                       className="absolute top-1.5 right-[30%] size-2 rounded-full bg-primary"
                       aria-label="1 aviso"

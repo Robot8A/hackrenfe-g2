@@ -9,9 +9,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { BarraTitulo, ChipOcupacion, ChipRetraso, Nuevo, Pestanas } from "@/components/Oficial";
+import { BarraTitulo, ChipRetraso, Nuevo, Pestanas } from "@/components/Oficial";
 import { CabeceraTren, LineaTemporal, MapaRecorrido } from "@/components/Seguimiento";
-import { Pictograma, ServicioIcon, TrainOccupancy } from "@/components/TrainOccupancy";
+import { TrainOccupancy } from "@/components/TrainOccupancy";
 import { useDatos } from "@/lib/datos-context";
 import { useDemo } from "@/lib/demo-context";
 import { cn } from "@/lib/utils";
@@ -232,32 +232,40 @@ function Ocupacion() {
           type="button"
           onClick={actualizar}
           disabled={actualizando}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+          aria-label="Actualizar ocupación"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary disabled:opacity-60"
         >
           {actualizando ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : (
-            <RefreshCw className="size-3.5" aria-hidden />
+            <RefreshCw className="size-4" aria-hidden />
           )}
-          Actualizar
         </button>
       </div>
 
-      {datos.textoOcupacion && masLibre && (
-        <ChipOcupacion
-          nivel={nivelCoche(coches.find((c) => c.numero === viaje.cocheUsuario) ?? masLibre)}
-          texto={`En tu tren: ${datos.textoOcupacion.toLowerCase()}`}
-        />
+      {/* Lo único que hay que decidir: a qué coche subir. */}
+      {masLibre && (
+        <p className="text-lg leading-snug font-semibold">
+          {distancia === 0 ? (
+            <>Ya estás en el coche con más espacio.</>
+          ) : (
+            <>
+              Más espacio en el <span className="text-ok-fuerte">coche {masLibre.numero}</span>, a{" "}
+              {distancia} {distancia === 1 ? "coche" : "coches"} hacia la{" "}
+              {masLibre.numero > viaje.cocheUsuario ? "cola" : "cabeza"}.
+            </>
+          )}
+        </p>
       )}
 
-      <div className="rounded-2xl border border-border bg-card p-3">
-        <p className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
+      <div className="rounded-3xl border border-outline bg-card p-4">
+        <p className="mb-2 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
           <span>Cola</span>
           <span className="flex items-center gap-1">
             Sentido {viaje.destino} <ArrowRight className="size-3.5" aria-hidden />
           </span>
         </p>
-        <div className={cn("mt-1 transition-opacity", actualizando && "opacity-50")}>
+        <div className={cn("transition-opacity", actualizando && "opacity-50")}>
           <TrainOccupancy
             coches={[...coches].reverse()}
             cocheUsuario={viaje.cocheUsuario}
@@ -265,50 +273,20 @@ function Ocupacion() {
             onSeleccionar={setSeleccionado}
           />
         </div>
-      </div>
-
-      <div className="rounded-2xl bg-secondary p-3.5" aria-live="polite">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="text-sm font-bold">
-            Coche {coche.numero}
-            {coche.numero === viaje.cocheUsuario && (
-              <span className="ml-2 text-xs font-semibold text-primary">Estás aquí</span>
-            )}
-          </p>
-          <p className="flex items-center gap-1.5 text-sm font-semibold">
-            <Pictograma nivel={nivelCoche(coche)} />
-            Ocupación {NIVEL_LABEL[nivelCoche(coche)].toLowerCase()}
-          </p>
-        </div>
-        {coche.servicios.length > 0 ? (
-          <ul className="mt-2 space-y-1 text-sm">
-            {coche.servicios.map((s) => (
-              <li key={s} className="flex items-center gap-2">
-                <ServicioIcon servicio={s} className="size-4 shrink-0" />
-                {SERVICIO_LABEL[s]}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Sin servicios específicos en este coche.
-          </p>
-        )}
-      </div>
-
-      {masLibre && (
-        <p className="rounded-2xl border border-success/30 bg-success/8 p-3 text-sm">
-          <span className="font-semibold text-ok-fuerte">
-            Hay más espacio en el coche {masLibre.numero}.
-          </span>{" "}
-          {distancia === 0
-            ? "Ya estás en el coche con más espacio."
-            : `Está a ${distancia} ${distancia === 1 ? "coche" : "coches"} del tuyo, hacia la ${
-                masLibre.numero > viaje.cocheUsuario ? "cola" : "cabeza"
-              } del tren.`}
-          {accesibles.length > 0 && ` La zona accesible está en el coche ${accesibles.join(", ")}.`}
+        <p className="mt-3 border-t border-border pt-3 text-sm" aria-live="polite">
+          <span className="font-semibold">Coche {coche.numero}</span>
+          {coche.numero === viaje.cocheUsuario && " (el tuyo)"} · ocupación{" "}
+          {NIVEL_LABEL[nivelCoche(coche)].toLowerCase()}
+          {coche.servicios.length > 0 &&
+            ` · ${coche.servicios.map((s) => SERVICIO_LABEL[s].toLowerCase()).join(" · ")}`}
+          {accesibles.length > 0 && !accesibles.includes(coche.numero) && (
+            <span className="text-muted-foreground">
+              {" "}
+              · zona accesible en el coche {accesibles.join(", ")}
+            </span>
+          )}
         </p>
-      )}
+      </div>
       {datos.fuente === "backend" && (
         <p className="text-[11px] text-muted-foreground">
           Estimación del Grupo 2 a partir de los viajeros de Renfe por estación; Renfe no publica la

@@ -491,3 +491,9 @@ app.mount("/app", StaticFiles(directory=AQUI.parent / "web", html=True), name="w
 @app.get("/", include_in_schema=False)
 def inicio():
     return RedirectResponse("/app/")
+
+
+# Mapa en tiempo real de Cercanías Madrid (posiciones y retrasos REALES de Renfe): api/mapa.py
+from . import mapa as _mapa  # noqa: E402
+
+app.include_router(_mapa.router)

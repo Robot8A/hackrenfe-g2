@@ -243,14 +243,14 @@ function AlternativasPage() {
             <p className="flex items-center gap-2 font-bold">
               <Info className="size-4 shrink-0 text-primary" aria-hidden />
               {medio === "metro"
-                ? "Metro de Madrid no cubre el tramo Pinto–Aranjuez"
+                ? `Ninguna ruta en Metro de Madrid hasta ${VIAJE.destino} mejora las demás`
                 : medio === "bici"
-                  ? "BiciMAD no está disponible en Pinto ni en Aranjuez"
+                  ? `BiciMAD no está disponible entre ${VIAJE.paradaActual} y ${VIAJE.destino}`
                   : "Ninguna alternativa coincide con los filtros activos"}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {medio === "metro"
-                ? "No se ofrece como ruta directa hasta Aranjuez. Solo aplica en enlaces urbanos hacia el área metropolitana."
+                ? "Solo se proponen rutas en Metro cuando los horarios las justifican."
                 : medio === "bici"
                   ? "Su zona de cobertura es Madrid capital (primera o última milla). No cubre recorridos interurbanos."
                   : "Prueba a cambiar el medio de transporte o desactivar algún filtro de accesibilidad."}

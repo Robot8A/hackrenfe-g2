@@ -103,3 +103,16 @@ Para cambiar de escenario (otro día, otra hora u otra parada) se usan las varia
 - `tsc` sin errores; los 9 tests pasan.
 - El recorrido completo se ha hecho en un Chromium sin interfaz contra la API real, sin errores en consola.
 - El parche se aplica limpio sobre el zip `hackaton-renfe.zip`.
+
+## Mapa en tiempo real y escenarios de ejemplo
+
+- **En Vivo → mapa** (`/mapa`): trenes de Cercanías Madrid en circulación, con posición y retraso
+  REALES del GTFS-RT de Renfe (`/v1/mapa`, consultado como mucho cada 20 s) sobre el trazado y los
+  colores oficiales de cada línea (`/v1/mapa/lineas`, shapes `10_*` del GTFS). Mapa base de
+  OpenStreetMap. Debajo, la lista de trenes con más retraso (la misma información en texto).
+  Si Renfe no responde, se muestra la última instantánea guardada, con su hora.
+  Para que los nombres de estación salgan con tildes, deja `estaciones.csv` de Renfe en
+  `$G2_DATA/mapa/estaciones.csv`.
+- **Viajes de ejemplo** (pantalla Viajar): C3 Atocha → Aranjuez usa datos reales del backend;
+  C4 Parla → Sol y C5 Móstoles-El Soto → Atocha son escenarios SIMULADOS (`src/lib/escenarios.ts`),
+  rotulados así en cada pantalla, para enseñar alternativas con Metro, autobús + Cercanías y taxi.

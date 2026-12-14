@@ -11,7 +11,7 @@ export function CabeceraTren({ estado }: { estado?: string }) {
   return (
     <div className="px-4 pt-4">
       <div className="flex items-center gap-3">
-        <LineaBadge className="h-7" />
+        <LineaBadge className="h-7" linea={viaje.linea} />
         <h1 className="text-2xl leading-tight font-bold">
           <span className="sr-only">Mi viaje: línea {viaje.linea}. </span>Cercanías {viaje.tren}
         </h1>

@@ -9,12 +9,13 @@ import {
   SlidersHorizontal,
   Star,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { LineaBadge } from "@/components/AlternativaBits";
 import { ChipAccesible, ChipOcupacion, ChipRetraso, Nuevo } from "@/components/Oficial";
 import { useDatos } from "@/lib/datos-context";
 import { useDemo } from "@/lib/demo-context";
+import { ESCENARIOS } from "@/lib/escenarios";
 import { cn } from "@/lib/utils";
 import { minutosEntre, type SalidaResumen } from "@/lib/viaje";
 
@@ -70,6 +71,11 @@ function Viajar() {
   const [origen, setOrigen] = useState(viaje.origen);
   const [destino, setDestino] = useState(viaje.destino);
   const disponible = origen === viaje.origen && destino === viaje.destino;
+  const { escenario, setEscenario } = useDemo();
+  useEffect(() => {
+    setOrigen(viaje.origen);
+    setDestino(viaje.destino);
+  }, [viaje.origen, viaje.destino]);
 
   return (
     <div>
@@ -139,6 +145,43 @@ function Viajar() {
         </div>
       </div>
 
+      {/* Viajes de ejemplo: el C3 usa datos reales; el resto son escenarios SIMULADOS. */}
+      <section className="px-4 pt-4" aria-labelledby="ejemplos">
+        <h2 id="ejemplos" className="flex items-center gap-2 text-sm font-semibold">
+          Viajes de ejemplo <Nuevo />
+        </h2>
+        <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {ESCENARIOS.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              aria-pressed={escenario === e.id}
+              onClick={() => setEscenario(e.id)}
+              className={cn(
+                "flex w-56 shrink-0 flex-col items-start gap-1 rounded-2xl border-2 bg-card p-3 text-left",
+                escenario === e.id ? "border-[#333333]" : "border-transparent",
+              )}
+            >
+              <span className="flex items-center gap-2">
+                <LineaBadge linea={e.linea} />
+                <span className="text-sm font-semibold">{e.titulo}</span>
+              </span>
+              <span className="text-xs text-muted-foreground">{e.resumen}</span>
+              <span
+                className={cn(
+                  "rounded-[6px] px-1.5 py-0.5 text-[10px] font-bold uppercase",
+                  e.simulado
+                    ? "bg-warning text-warning-foreground"
+                    : "bg-info text-info-foreground",
+                )}
+              >
+                {e.simulado ? "Simulado" : "Datos reales"}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section
         className="mt-5 rounded-t-[2rem] bg-background px-4 pt-5 pb-4"
         aria-labelledby="trayectos"
@@ -185,7 +228,7 @@ function TarjetaTrayecto({ s }: { s: SalidaResumen }) {
     <>
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm">
-          <LineaBadge />
+          <LineaBadge linea={viaje.linea} />
           <span className="text-muted-foreground">Directo</span>
         </p>
         <p className="flex items-center gap-1.5 text-lg font-semibold tabular-nums">

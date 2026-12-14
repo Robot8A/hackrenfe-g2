@@ -79,7 +79,7 @@ function Avisos() {
         <div className="space-y-5 px-4 pt-6">
           {/* Aviso tal como lo publica hoy la app: línea + texto del operador. */}
           <section className="border-b border-border pb-5">
-            <LineaBadge className="h-6" />
+            <LineaBadge className="h-6" linea={viaje.linea} />
             <p className="mt-3 text-base leading-relaxed">
               #Mad{viaje.linea} Incidencia en {viaje.paradaActual}. Los trenes pueden sufrir
               retrasos. Causa pendiente de confirmación.
@@ -110,7 +110,9 @@ function Avisos() {
                 La zona accesible está en el coche {accesibles.join(", ")}.
               </p>
             )}
-            <h3 className="mt-4 text-sm font-bold">Conexiones en {viaje.destino}</h3>
+            {datos.conexiones.length > 0 && (
+              <h3 className="mt-4 text-sm font-bold">Conexiones en {viaje.destino}</h3>
+            )}
             <ul className="mt-2 space-y-2 text-sm">
               {datos.conexiones.map((c) => {
                 const margen = minutosEntre(viaje.llegadaConRetraso, c.hora);

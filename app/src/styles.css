@@ -184,3 +184,55 @@
     color: var(--color-foreground);
   }
 }
+
+/* Trenes en el mapa en vivo: pastilla con el color oficial de la línea (Leaflet divIcon). */
+.tren-vivo {
+  background: none;
+  border: none;
+}
+.tren-vivo__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  color: #ffffff;
+  font:
+    600 11px/1.2 Figtree,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.tren-vivo__pill b {
+  margin-left: 2px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #faefda;
+  color: #9f5826;
+  font-weight: 700;
+}
+.tren-vivo__pill--retraso {
+  border-color: #9f5826;
+}
+
+.mapa-vivo .leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.06) contrast(0.85);
+}
+/* Vista lejana: punto del color de la línea (borde marrón si lleva 5 min o más de retraso). */
+.mapa-vivo:not(.mapa-vivo--cerca) .tren-vivo__pill {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 9999px;
+  font-size: 0;
+  gap: 0;
+}
+.mapa-vivo:not(.mapa-vivo--cerca) .tren-vivo__pill b {
+  display: none;
+}
+.mapa-vivo:not(.mapa-vivo--cerca) .tren-vivo__pill--retraso {
+  border-width: 3px;
+}

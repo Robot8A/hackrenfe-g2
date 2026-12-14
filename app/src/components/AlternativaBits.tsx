@@ -113,18 +113,25 @@ export function ModoIcon({ modo, className }: { modo: Modo; className?: string }
   return <Icon className={className} aria-hidden />;
 }
 
-// Colores de línea medidos en la app oficial de Cercanías (C3, C4a/C4b, C9 y C8b). El resto de
-// líneas se pinta en gris oscuro hasta tener su color confirmado: mejor neutro que inventado.
+// Colores oficiales de cada línea de Cercanías Madrid: `route_color` del GTFS de Renfe (coinciden
+// con los medidos en las capturas de la app oficial). Las líneas desconocidas, en gris oscuro.
 const COLOR_LINEA: Record<string, string> = {
+  C1: "#75B6E0",
+  C2: "#00943D",
   C3: "#952585",
-  C4: "#2c2a86",
-  C4a: "#2c2a86",
-  C4b: "#2c2a86",
-  C9: "#936037",
+  C4: "#2C2A86",
+  C4a: "#2C2A86",
+  C4b: "#2C2A86",
+  C5: "#FECB00",
+  C7: "#E5202A",
   C8: "#868584",
   C8a: "#868584",
   C8b: "#868584",
+  C9: "#936037",
+  C10: "#BCCF00",
 };
+// Sobre los colores claros (C1, C5, C10) el texto blanco no llega al contraste AA: va en negro.
+const TEXTO_OSCURO = new Set(["C1", "C5", "C10"]);
 
 export function colorLinea(linea: string | undefined): string {
   return COLOR_LINEA[linea ?? "C3"] ?? "#333333";
@@ -139,10 +146,12 @@ export function LineaBadge({
   linea?: string | undefined;
 }) {
   const color = colorLinea(linea);
+  const oscuro = TEXTO_OSCURO.has(linea);
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center rounded-[5px] px-1.5 text-sm leading-none font-semibold text-white",
+        "inline-flex h-6 shrink-0 items-center rounded-[5px] px-1.5 text-sm leading-none font-semibold",
+        oscuro ? "text-[#0d0d0d]" : "text-white",
         className,
       )}
       style={{ backgroundColor: color }}

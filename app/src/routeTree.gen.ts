@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as IncidenciaRouteImport } from './routes/incidencia'
+import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as ViajeRouteImport } from './routes/viaje'
 import { Route as AlternativasIndexRouteImport } from './routes/alternativas.index'
 import { Route as AlternativasIdRouteImport } from './routes/alternativas.$id'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const IncidenciaRoute = IncidenciaRouteImport.update({
   id: '/incidencia',
   path: '/incidencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapaRoute = MapaRouteImport.update({
+  id: '/mapa',
+  path: '/mapa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ViajeRoute = ViajeRouteImport.update({
@@ -44,6 +50,7 @@ const AlternativasIdRoute = AlternativasIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/incidencia': typeof IncidenciaRoute
+  '/mapa': typeof MapaRoute
   '/viaje': typeof ViajeRoute
   '/alternativas/$id': typeof AlternativasIdRoute
   '/alternativas/': typeof AlternativasIndexRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/incidencia': typeof IncidenciaRoute
+  '/mapa': typeof MapaRoute
   '/viaje': typeof ViajeRoute
   '/alternativas/$id': typeof AlternativasIdRoute
   '/alternativas': typeof AlternativasIndexRoute
@@ -59,6 +67,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/incidencia': typeof IncidenciaRoute
+  '/mapa': typeof MapaRoute
   '/viaje': typeof ViajeRoute
   '/alternativas/$id': typeof AlternativasIdRoute
   '/alternativas/': typeof AlternativasIndexRoute
@@ -66,13 +75,25 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/incidencia' | '/viaje' | '/alternativas/$id' | '/alternativas/'
+    | '/'
+    | '/incidencia'
+    | '/mapa'
+    | '/viaje'
+    | '/alternativas/$id'
+    | '/alternativas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/incidencia' | '/viaje' | '/alternativas/$id' | '/alternativas'
+  to:
+    | '/'
+    | '/incidencia'
+    | '/mapa'
+    | '/viaje'
+    | '/alternativas/$id'
+    | '/alternativas'
   id:
     | '__root__'
     | '/'
     | '/incidencia'
+    | '/mapa'
     | '/viaje'
     | '/alternativas/$id'
     | '/alternativas/'
@@ -81,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   IncidenciaRoute: typeof IncidenciaRoute
+  MapaRoute: typeof MapaRoute
   ViajeRoute: typeof ViajeRoute
   AlternativasIdRoute: typeof AlternativasIdRoute
   AlternativasIndexRoute: typeof AlternativasIndexRoute
@@ -100,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/incidencia'
       fullPath: '/incidencia'
       preLoaderRoute: typeof IncidenciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mapa': {
+      id: '/mapa'
+      path: '/mapa'
+      fullPath: '/mapa'
+      preLoaderRoute: typeof MapaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/viaje': {
@@ -129,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IncidenciaRoute: IncidenciaRoute,
+  MapaRoute: MapaRoute,
   ViajeRoute: ViajeRoute,
   AlternativasIdRoute: AlternativasIdRoute,
   AlternativasIndexRoute: AlternativasIndexRoute,
