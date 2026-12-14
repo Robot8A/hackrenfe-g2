@@ -31,6 +31,8 @@ import pandas as pd
 from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import vivo
+
 AQUI = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("OCUPACION_DATA", AQUI.parent.parent / "data" / "ocupacion"))
 MOTIS_URL = os.environ.get("MOTIS_URL", "http://localhost:8080")
@@ -53,8 +55,24 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 
 # ----------------------------------------------------------------------------- datos
-@lru_cache(maxsize=40)
 def tren(fecha: str) -> pd.DataFrame:
+    """Hoy: el cálculo EN VIVO (api/vivo.py) si ya hay uno; el resto de días, los ficheros."""
+    v = vivo.vigente(fecha)
+    return v.tren if v else _tren_disco(fecha)
+
+
+def coche(fecha: str) -> pd.DataFrame:
+    v = vivo.vigente(fecha)
+    return v.coche if v else _coche_disco(fecha)
+
+
+def informe(fecha: str) -> dict:
+    v = vivo.vigente(fecha)
+    return v.informe if v else _informe_disco(fecha)
+
+
+@lru_cache(maxsize=40)
+def _tren_disco(fecha: str) -> pd.DataFrame:
     f = DATA / f"ocupacion_tren_{fecha}.parquet"
     if not f.exists():
         raise HTTPException(404, f"No hay ocupación generada para {fecha}")
@@ -62,13 +80,13 @@ def tren(fecha: str) -> pd.DataFrame:
 
 
 @lru_cache(maxsize=10)
-def coche(fecha: str) -> pd.DataFrame:
+def _coche_disco(fecha: str) -> pd.DataFrame:
     f = DATA / f"ocupacion_coche_{fecha}.parquet"
     return pd.read_parquet(f) if f.exists() else pd.DataFrame()
 
 
 @lru_cache(maxsize=40)
-def informe(fecha: str) -> dict:
+def _informe_disco(fecha: str) -> dict:
     f = DATA / f"informe_{fecha}.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
@@ -316,12 +334,163 @@ def enriquecer(plan: dict = Body(...)):
 
 @app.get("/v1/plan")
 async def plan(request: Request):
-    """Proxy de MOTIS /api/v5/plan (mismos parámetros) con la ocupación ya añadida."""
+    """Proxy de MOTIS /api/v6/plan (mismos parámetros) con la ocupación ya añadida."""
     async with httpx.AsyncClient(timeout=30) as cli:
         try:
-            r = await cli.get(f"{MOTIS_URL}/api/v5/plan", params=dict(request.query_params))
+            r = await cli.get(f"{MOTIS_URL}/api/v6/plan", params=dict(request.query_params))
         except httpx.HTTPError as e:
             raise HTTPException(502, f"MOTIS no responde en {MOTIS_URL}: {e}. Usa /v1/escenario como plan B.")
     if r.status_code != 200:
         raise HTTPException(r.status_code, r.text[:500])
     return enriquecer_plan(r.json())
+
+
+# ----------------------------------------------------------------------------- alternativas
+# Planificador propio (Dijkstra dependiente del tiempo) sobre Renfe + CRTM, con las incidencias
+# REALES de Cercanías y, si se pide, un corte de línea SIMULADO. Es independiente de MOTIS:
+# sirve de plan B en la demo y para explicar el algoritmo. Ver alternativas/planificador.py.
+import copy as _copy  # noqa: E402
+
+from alternativas import planificador as _plan  # noqa: E402
+from alternativas.red import construir as _construir  # noqa: E402
+
+
+@lru_cache(maxsize=12)
+def _red(fecha: str):
+    return _construir(fecha)
+
+
+def _precargar():
+    """Construye en segundo plano las redes de los días de los experimentos (la primera vez tarda ~30 s por día)."""
+    import threading
+    dias = os.environ.get("RED_PRECARGA", "2026-12-11,2026-12-14,2026-12-10,2026-12-09,2026-12-12,2026-12-08,2026-12-22")
+    def run():
+        for f in filter(None, dias.split(",")):
+            try:
+                _red(f.strip())
+            except Exception as e:  # noqa: BLE001 — un día sin datos no debe tumbar la API
+                print(f"[precarga] {f}: {e}", flush=True)
+    threading.Thread(target=run, daemon=True).start()
+
+
+_precargar()
+
+
+def _gid(x: str) -> str:
+    """Acepta 'renfe:18000', '18000' o el formato de MOTIS 'renfe-cercanias_18000'."""
+    if ":" in x:
+        return x
+    return f"renfe:{sin_tag(x)}"
+
+
+@app.get("/v1/alternativas")
+def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "2026-12-11",
+                 hora: str = "16:00", perfil: str = Query("estandar", pattern="^(estandar|silla)$"),
+                 corte: str | None = Query(None, description="SIMULADO: LINEA,HH:MM,HH:MM[,ESTACION_A,ESTACION_B], "
+                                                     "p. ej. C3,15:30,18:30 (toda la línea) o "
+                                                     "C3,15:30,18:30,60102,60103 (interrumpida entre Getafe Industrial y Pinto)"),
+                 retraso: str | None = Query(None, description="SIMULADO: TRIP_ID,MIN. Retrasa ese tren MIN minutos "
+                                                       "(p. ej. el tren del viajero detenido en una estación); se "
+                                                       "aplica después del corte, así que ese tren sigue circulando")):
+    """Alternativas multimodales ante una incidencia (Cercanías, regional, Metro y autobuses del CRTM).
+
+    Devuelve opciones con distintos criterios (recomendada, sin Cercanías, sin tren, menos transbordos,
+    otra combinación de autobús, tren + autobús puente si el corte es de un tramo, esperar al siguiente
+    Cercanías, taxi + tren y taxi directo con precio ESTIMADO), la decisión «¿espero o cambio?» con sus
+    cifras, el motivo de cada opción, su accesibilidad tramo a tramo y, en los tramos de Cercanías Civia,
+    la ocupación estimada y el coche accesible.
+    """
+    try:
+        red = _red(fecha)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    inc = _copy.deepcopy(_plan.incidencias_reales(fecha))
+    corte_info, otro_lado = None, None
+    if corte:
+        c = [x.strip() for x in corte.split(",")]
+        if len(c) not in (3, 5):
+            raise HTTPException(422, "corte debe ser LINEA,HH:MM,HH:MM o LINEA,HH:MM,HH:MM,ESTACION_A,ESTACION_B")
+        tramo = (_gid(c[3]), _gid(c[4])) if len(c) == 5 else None
+        try:
+            n = _plan.aplicar_corte(red, inc, c[0], c[1], c[2], tramo)
+            otro_lado = _plan.lado_destino(red, tramo, _gid(origen)) if tramo else None
+        except KeyError as e:
+            raise HTTPException(404, str(e))
+        P = red.paradas
+        corte_info = dict(linea=c[0], desde=c[1], hasta=c[2], viajes_afectados=n, etiqueta="SIMULADO",
+                          tramo=[P.nombre[_plan.nodo(red, g)] for g in tramo] if tramo else None)
+    retraso_info = None
+    if retraso:
+        try:
+            tid, minutos = retraso.rsplit(",", 1)
+            minutos = int(minutos)
+        except ValueError:
+            raise HTTPException(422, "retraso debe ser TRIP_ID,MIN")
+        n = 0
+        for v_ in red.viajes:
+            if v_["trip_id"] == tid or v_["base_trip"] == tid:
+                inc[v_["trip_id"]] = {"cancelado": False, "retraso_s": minutos * 60, "simulado": True}
+                n += 1
+        if not n:
+            raise HTTPException(404, f"El tren {tid} no está en la red del {fecha}")
+        retraso_info = dict(trip_id=tid, minutos=minutos, etiqueta="SIMULADO")
+    try:
+        pl = _plan.plan(red, _gid(origen), _gid(destino), hora, inc, perfil, otro_lado=otro_lado)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    ops = pl["opciones"]
+    for op in ops:
+        for t in op["tramos"]:
+            if t["modo"] == "cercanias":
+                try:
+                    r = resumen_viaje(fecha, t["trip_id"], t["desde_id"].split(":", 1)[1], t["hasta_id"].split(":", 1)[1])
+                    t["ocupacion"] = r["ocupacion"]
+                except HTTPException:
+                    t["ocupacion"] = {"disponible": False}
+    return limpio(dict(
+        origen=origen, destino=destino, fecha=fecha, hora=hora, perfil=perfil,
+        incidencias="REAL (cancelaciones y retrasos de Cercanías del GTFS-RT capturado)",
+        corte=corte_info, retraso_simulado=retraso_info, decision=pl["decision"], aviso_accesibilidad=_plan.aviso_perfil(ops, perfil), opciones=ops,
+        avisos_datos=getattr(red, "avisos", []),
+        algoritmo="Dijkstra dependiente del tiempo sobre paradas (viajes con horario + transbordos a pie ≤ 400 m)",
+        fuente=_plan.FUENTE, fuente_taxi=_plan.FUENTE_TAXI,
+    ))
+
+
+# ----------------------------------------------------------------------------- día completo
+@app.get("/v1/dia")
+def dia(origen: str = "18000", destino: str = "60200", fecha: str = "2026-12-11"):
+    """Todas las salidas directas del día entre origen y destino, con su ocupación (para comparar horas y días)."""
+    origen, destino = sin_tag(origen), sin_tag(destino)
+    d = tren(fecha)
+    s = salidas_df(fecha, origen, "00:00", destino)
+    seq_dest = d[d.stop_id == destino].set_index("trip_id").stop_sequence
+    out = []
+    for r in s.itertuples():
+        v = d[(d.trip_id == r.trip_id) & (d.stop_sequence >= r.stop_sequence) & (d.stop_sequence < seq_dest[r.trip_id])]
+        peor = v.ocupacion_pct.max() if v.ocupacion_pct.notna().any() else None
+        llega = d[(d.trip_id == r.trip_id) & (d.stop_id == destino)].hora_programada.iloc[0]
+        ret = round(r.retraso_tipico_s / 60) if pd.notna(r.retraso_tipico_s) else 0
+        out.append(dict(
+            trip_id=r.trip_id, linea=r.linea, hora=r.hora_programada, llegada=llega, retraso_min=ret,
+            cancelado=bool(r.cancelado), con_dato=bool(r.con_dato_ocupacion), modelo=r.modelo,
+            ocupacion_pct=r.ocupacion_pct, peor_tramo_pct=peor,
+            nivel=NIVEL_SBB.get(r.occupancy_status), texto=r.ocupacion_texto,
+        ))
+    return limpio(dict(origen=origen, destino=destino, fecha=fecha, tipo_dia=informe(fecha).get("tipo_dia"),
+                       salidas=out, trazabilidad=trazabilidad(fecha)))
+
+
+# ----------------------------------------------------------------------------- inicio
+from fastapi.responses import RedirectResponse  # noqa: E402
+
+
+@app.get("/", include_in_schema=False)
+def inicio():
+    return RedirectResponse("/docs")
+
+
+# Mapa en tiempo real de Cercanías Madrid (posiciones y retrasos REALES de Renfe): api/mapa.py
+from . import mapa as _mapa  # noqa: E402
+
+app.include_router(_mapa.router)

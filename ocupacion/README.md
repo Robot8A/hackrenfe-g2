@@ -101,9 +101,71 @@ uvicorn api.app:app --port 8000        # documentación interactiva en http://lo
 - Los niveles se devuelven con el enum GTFS-RT `occupancy_status` y con `nivel` 1–3 al estilo SBB.
 - Datos disponibles: del 6 al 14 de diciembre con incidencias reales capturadas, y del 15 de diciembre al 12 de enero solo con el horario (`retrasos_y_cancelaciones = SIN DATO`).
 
+### Ocupación de hoy, recalculada en vivo
+
+`api/vivo.py` descarga cada 30 s los feeds oficiales de Renfe (`trip_updates.pb` y `alerts.pb`, los mismos que lee MOTIS) y vuelve a calcular la ocupación de hoy con `generar_ocupacion.calcular()`. Tarda unos 2 s.
+- **Qué entra en el cálculo:** las cancelaciones capturadas hoy más las que publica ahora el feed, el último retraso de cada tren y los avisos de ascensor.
+- **Efecto:** cuando Renfe cancela o retrasa un tren, sus viajeros pasan a los trenes siguientes en menos de un minuto, y todos los endpoints lo reflejan.
+- **Etiquetas:** la ocupación sigue siendo **ESTIMADA**; lo REAL y en vivo son las incidencias (`etiqueta_incidencia = "REAL (GTFS-RT en vivo)"`).
+- **Estado:** `GET /v1/vivo` muestra el último recálculo, la hora del feed, los cancelados y el último error, si lo hay. Si el feed falla, se sigue sirviendo el último cálculo bueno o, si no hay ninguno, los ficheros.
+- **Configuración:** `OCUPACION_VIVO=0` lo desactiva y `OCUPACION_VIVO_INTERVALO` cambia el intervalo en segundos. Necesita el snapshot GTFS de hoy en `G2_DATA/repo-g2` (la rama `gtfs-rt-aggregator`).
+- **Otros días:** se sirven desde los ficheros de `ocupacion-datos`.
+
+### Feeds GTFS-Realtime de ocupación (estándar)
+
+La API publica la ocupación como **GTFS-RT estándar**, con los mismos `trip_id`, `route_id`, `stop_id` y `start_date` que el GTFS y el GTFS-RT de Renfe. Así se cruza con los feeds oficiales de `gtfsrt.renfe.com` sin código a medida. Es lo que Renfe podría publicar el día que abra la ocupación de sus Civia.
+
+| Feed | Mensaje y campos estándar |
+|---|---|
+| `GET /gtfs-rt/vehicle_positions.pb` | `VehiclePosition` por tren en circulación: `occupancy_status`, `occupancy_percentage` y `multi_carriage_details` (ocupación de cada coche; el coche con espacio PMR lleva «· espacio PMR» en `label`). Más `current_status`, `stop_id` y `current_stop_sequence`. `vehicle.label` lleva la serie INFERIDA |
+| `GET /gtfs-rt/trip_updates.pb?horas=2` | `TripUpdate` por tren que sale en las próximas horas, con `StopTimeUpdate.departure_occupancy_status` en cada parada pendiente |
+
+- `t=2026-12-11T16:00` (hora de Madrid) reproduce un día pasado para la demo; sin `t` se usa la hora actual. `formato=json` devuelve el mismo feed legible.
+- Trenes no Civia: `occupancy_status = NO_DATA_AVAILABLE`, como manda la especificación. Los cancelados no aparecen: la cancelación la publica Renfe en su propio feed.
+- Los `StopTimeUpdate` van con `schedule_relationship = NO_DATA`: estos feeds **no dan horas**. Los retrasos reales siguen viniendo de Renfe, y la posición de cada tren se calcula con el horario más su retraso típico real del día.
+- **Etiquetado:** GTFS-RT no tiene un campo para «dato estimado». Por eso se declara en `FeedHeader.feed_version` (`G2 ocupacion=ESTIMADO coches=SIMULADO serie=INFERIDO; gtfs=<versión>`) y en las cabeceras HTTP `X-G2-Ocupacion`, `X-G2-Reparto-Coches`, `X-G2-Modelo-Tren` y `X-G2-Aviso`.
+- MOTIS 2.11 no lee la ocupación de GTFS-RT (solo retrasos, cancelaciones y avisos). Por eso estos feeds **no se cargan en MOTIS**. La ruta enriquecida sale de `/v1/plan`, y los feeds quedan para cualquier otro consumidor GTFS-RT (la app, un panel o un validador).
+
+```bash
+curl -s 'localhost:8000/gtfs-rt/vehicle_positions.pb?t=2026-12-11T16:10&formato=json' | head -60
+```
+
 **Escenario de la demo (C3 Atocha → Aranjuez, viernes 11 dic 2026, incidencia REAL):**
 > «Tu tren de las 16:02 a Aranjuez está cancelado. Renfe no ha comunicado la causa. Te proponemos el de las 16:14 (sale hacia las 16:16): llega hacia las 17:01 y, según nuestra estimación, solo queda sitio de pie. La zona accesible está en el coche 2.»
 
 Otros casos reales para probar:
 - `fecha=2026-12-09&hora=08:50`: cancelación por la mañana, con el tren casi vacío.
 - `fecha=2026-12-10&hora=19:50`: retraso de 13 min; la API recomienda seguir en el tren.
+
+
+## Alternativas multimodales ante una incidencia (`alternativas/`)
+
+Este planificador es independiente de MOTIS. Sirve de **plan B en la demo** y para **explicar el algoritmo**.
+
+- **`red.py`** construye la red del corredor Madrid → Aranjuez para un día concreto. Une Renfe Cercanías y Regional (snapshots del agregador), Metro y Metro Ligero, y los autobuses interurbanos y urbanos del CRTM. Son unas 3 000 paradas y 33 000 viajes, con transbordos a pie de hasta 400 m.
+- **`planificador.py`** usa un **Dijkstra dependiente del tiempo**:
+  - los nodos son paradas y las aristas, viajes con horario o tramos a pie;
+  - coste = hora de llegada + penalización por transbordo;
+  - de cada línea solo mira el primer viaje que se puede coger (propiedad FIFO);
+  - la hora nunca retrocede;
+  - cada consulta tarda unos 0,1 s.
+- **Cómo usa las incidencias:** aplica las cancelaciones y los retrasos REALES de Cercanías y, si se pide, un corte de línea SIMULADO.
+- **Opciones que devuelve:** recomendada, sin Cercanías, sin tren, menos transbordos y esperar a Cercanías. Descarta las que tardan más del doble que la mejor o más de 60 min extra, y como mucho admite 3 transbordos.
+- **Perfil `silla`:** camina a 0,8 m/s y evita paradas y vehículos «no accesible». Si ninguna opción tiene la accesibilidad confirmada en todos sus tramos, lo dice.
+- **`analisis.py`** compara los tipos de transporte a lo largo del día: `python -m alternativas.analisis --fecha 2026-12-11`.
+
+**Endpoint:** `GET /v1/alternativas?origen=18000&destino=60200&fecha=2026-12-11&hora=16:00&perfil=estandar&corte=C3,15:30,18:30`. Acepta también identificadores de MOTIS (`renfe-cercanias_18000`). Los tramos de Cercanías Civia llevan la ocupación y el coche accesible.
+
+**Datos:** los feeds del CRTM se leen de `motis/input/<feed>.gtfs.zip`, que escribe `motis/prepare_gtfs.py`; son los mismos que carga MOTIS. Se puede cambiar con `MOTIS_INPUT`, y la disposición antigua `G2_DATA/gtfs/<feed>/gtfs.zip` sigue valiendo. `G2_DATA` (por defecto `data/`) contiene `repo-g2/data/renfe-*/static/` (la rama `gtfs-rt-aggregator`) y `ocupacion/`.
+
+**Resultado (C3 cortada de 15:30 a 18:30, SIMULADO, 11 dic):**
+
+| Opción | Llegada |
+|---|---|
+| Metro L1 → L6 → bus 423 → urbano 4 | 17:29 |
+| Regional directo | 17:31 |
+| Esperar a la C3, la única accesible en todos sus tramos | 19:40 |
+
+**Comparativa del día completo:**
+- Con el servicio normal, la mediana es de 60 min.
+- Con la C3 cortada, sube a 76 min (+16 min de mediana), y ninguna alternativa tiene la accesibilidad confirmada.
