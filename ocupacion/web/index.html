@@ -57,6 +57,14 @@
           </label>
           <label>Desde <input type="time" name="corte_desde" value="15:30"></label>
           <label>Hasta <input type="time" name="corte_hasta" value="18:30"></label>
+          <label>Tramo cortado
+            <select name="corte_tramo">
+              <option value="">Toda la línea</option>
+              <option value="60102,60103">Entre Getafe Industrial y Pinto</option>
+              <option value="60100,60102">Entre Villaverde Bajo y Getafe Industrial</option>
+              <option value="60104,60105">Entre Valdemoro y Ciempozuelos</option>
+            </select>
+          </label>
         </div>
       </fieldset>
       <button type="submit">Ver el viaje</button>

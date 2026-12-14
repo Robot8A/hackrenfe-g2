@@ -10,7 +10,7 @@ const ORIGEN_NOMBRE = { "18000": "Madrid-Atocha" };
 const MODO = {
   cercanias: ["🚆", "Cercanías"], regional: ["🚄", "Tren regional"], metro: ["🚇", "Metro"],
   metro_ligero: ["🚊", "Metro Ligero"], interurbano: ["🚌", "Autobús interurbano"],
-  urbano: ["🚌", "Autobús urbano"], pie: ["🚶", "A pie"],
+  urbano: ["🚌", "Autobús urbano"], pie: ["🚶", "A pie"], taxi: ["🚕", "Taxi"],
 };
 
 const EXPERIMENTOS = [
@@ -22,6 +22,8 @@ const EXPERIMENTOS = [
   { t: "Festivo: cancelación por la mañana", d: "Martes 8 dic (festivo) · 08:50 · no sale el de las 08:56. Compara la gráfica con un laborable", p: { fecha: "2026-12-08", hora: "08:50" } },
   { t: "Día normal en hora punta", d: "Jueves 10 dic · 18:00 · sin incidencias: ¿qué tren va menos lleno?", p: { fecha: "2026-12-10", hora: "18:00" } },
   { t: "Corte de la C3: otras formas de llegar", d: "Viernes 11 dic · 16:00 · C3 cortada de 15:30 a 18:30", p: { fecha: "2026-12-11", hora: "16:00", incidencia: "corte" }, sim: true },
+  { t: "C3 interrumpida entre Getafe Industrial y Pinto", d: "Viernes 11 dic · 16:00 · trenes hasta el corte, autobús puente, taxi + tren", p: { fecha: "2026-12-11", hora: "16:00", incidencia: "corte", corte_tramo: "60102,60103" }, sim: true },
+  { t: "C3 interrumpida en hora punta de mañana", d: "Miércoles 9 dic · 08:00 · cortada entre Villaverde Bajo y Getafe Industrial", p: { fecha: "2026-12-09", hora: "08:00", incidencia: "corte", corte_desde: "07:30", corte_hasta: "10:00", corte_tramo: "60100,60102" }, sim: true },
   { t: "El mismo corte en silla de ruedas", d: "Viernes 11 dic · 16:00 · perfil de movilidad reducida", p: { fecha: "2026-12-11", hora: "16:00", incidencia: "corte", perfil: "silla" }, sim: true },
   { t: "Un día que aún no ha llegado", d: "Martes 22 dic · 08:00 · solo horario, sin incidencias", p: { fecha: "2026-12-22", hora: "08:00" }, horario: true },
 ];
@@ -106,6 +108,12 @@ function opcionMultimodal(o, perfil) {
                     "desconocido": `<span class="chip chip-aviso">Accesibilidad sin confirmar</span>` }[o.accesible];
   const tramos = o.tramos.map((t) => {
     const [ico, nombre] = MODO[t.modo] || ["•", t.modo];
+    if (t.modo === "taxi") {
+      return `<li class="tramo taxi"><span class="modo"><span aria-hidden="true">${ico}</span> ${nombre}</span>
+        · ${esc(t.desde)} <strong>${esc(t.salida)}</strong> → ${esc(t.hasta)} <strong>${esc(t.llegada)}</strong> ${etq("ESTIMADO")}
+        <br><span class="precio">${t.euros_min}–${t.euros_max} €</span> · unos ${t.km} km · ${t.minutos} min de trayecto + ${t.espera_min} min hasta encontrar taxi
+        <br><span class="detalle">Tarifa ${esc(t.tarifa)} del Área de Prestación Conjunta de Madrid. Sin tráfico en tiempo real: orientativo.${perfil === "silla" ? " Pide un eurotaxi (taxi adaptado)." : ""}</span></li>`;
+    }
     if (t.modo === "pie") {
       return `<li class="tramo pie"><span class="modo"><span aria-hidden="true">${ico}</span> ${nombre}</span> ${t.metros} m · ${esc(t.desde)} → ${esc(t.hasta)}</li>`;
     }
@@ -117,8 +125,8 @@ function opcionMultimodal(o, perfil) {
       · ${esc(t.desde)} <strong>${esc(t.salida)}</strong>${t.retraso_min ? ` (+${t.retraso_min} min ${etq("REAL")})` : ""} → ${esc(t.hasta)} <strong>${esc(t.llegada)}</strong>${horario}
       ${malos.length && perfil === "silla" ? `<br><span class="detalle">⚠ ${esc(malos.join(" · "))}</span>` : ""}${ocu}</li>`;
   }).join("");
-  return `<article class="opcion-alt">
-    <h3>${esc(o.criterio)}</h3>
+  return `<article class="opcion-alt${o.privado ? " privado" : ""}">
+    <h3>${esc(o.criterio)}${o.privado ? ` ${etq("ESTIMADO")}` : ""}</h3>
     <div class="fila"><span class="horas">${esc(o.salida)} → ${esc(o.llegada)}</span><span>${o.duracion_min} min · ${o.transbordos} transbordo${o.transbordos === 1 ? "" : "s"}</span>${chipAcc}</div>
     <p class="motivo">${esc(o.motivo)}</p>
     <ol class="tramos">${tramos}</ol>
@@ -174,7 +182,7 @@ function ponerForm(p) {
 
 async function buscar() {
   const p = leerForm();
-  const corte = p.incidencia === "corte" ? { linea: p.corte_linea, desde: p.corte_desde, hasta: p.corte_hasta } : null;
+  const corte = p.incidencia === "corte" ? { linea: p.corte_linea, desde: p.corte_desde, hasta: p.corte_hasta, tramo: p.corte_tramo || "" } : null;
   const q = `origen=${p.origen}&destino=${p.destino}&fecha=${p.fecha}`;
   estado.textContent = "Calculando…";
   res.setAttribute("aria-busy", "true");
@@ -187,7 +195,7 @@ async function buscar() {
     let alt = null;
     if (hayIncidencia) {
       estado.textContent = "Buscando otras formas de llegar (la primera vez de cada día tarda unos segundos)…";
-      const c = corte ? `&corte=${corte.linea},${corte.desde},${corte.hasta}` : "";
+      const c = corte ? `&corte=${corte.linea},${corte.desde},${corte.hasta}${corte.tramo ? "," + corte.tramo : ""}` : "";
       alt = await api(`/v1/alternativas?${q}&hora=${p.hora}&perfil=${p.perfil}${c}`).catch((e) => ({ error: e.message }));
     }
     pintar(p, dia, escn, alt, corte);
@@ -211,13 +219,21 @@ function pintar(p, dia, escn, alt, corte) {
 
   // 1) Aviso en lenguaje claro
   if (corte) {
-    html += `<div class="aviso aviso-incidencia" role="alert"><h2>⚠ La ${esc(corte.linea)} no circula de ${esc(corte.desde)} a ${esc(corte.hasta)} ${etq("SIMULADO")}</h2>
-      <p>Renfe no ha comunicado la causa ni la duración en este escenario. Te mostramos otras formas de llegar.</p></div>`;
+    const tr2 = alt && alt.corte && alt.corte.tramo;
+    html += `<div class="aviso aviso-incidencia" role="alert"><h2>⚠ ${tr2
+        ? `La ${esc(corte.linea)} está interrumpida entre ${esc(tr2[0])} y ${esc(tr2[1])}`
+        : `La ${esc(corte.linea)} no circula`} de ${esc(corte.desde)} a ${esc(corte.hasta)} ${etq("SIMULADO")}</h2>
+      <p>${tr2 ? "Los trenes circulan hasta el corte y desde el otro lado. " : ""}Renfe no ha comunicado la causa ni la duración en este escenario. Te mostramos otras formas de llegar.</p></div>`;
   } else if (escn && escn.error) {
     html += `<div class="aviso aviso-info"><h2>Sin trenes</h2><p>${esc(escn.error)}</p></div>`;
   } else if (escn) {
     html += `<div class="aviso ${escn.incidencia ? "aviso-incidencia" : "aviso-ok"}" ${escn.incidencia ? 'role="alert"' : ""}>
       <h2>${escn.incidencia ? "⚠ Hay una incidencia en tu tren" : "✓ Tu tren circula con normalidad"}</h2><p>${esc(escn.mensaje)}</p></div>`;
+  }
+  if (alt && alt.decision && alt.decision.texto) {
+    const d = alt.decision;
+    const tit = { esperar: "¿Esperar o cambiar? Espera", cambiar: "¿Esperar o cambiar? Cambia", sin_opciones: "Sin opciones" }[d.recomendacion] || "Qué te recomendamos";
+    html += `<div class="decision" role="status"><h2>${d.recomendacion === "cambiar" ? "↪" : "⏳"} ${esc(tit)}</h2><p>${esc(d.texto)}</p></div>`;
   }
   if (alt && alt.avisos_datos && alt.avisos_datos.length) {
     html += `<div class="aviso aviso-info"><h2>Datos incompletos</h2>${alt.avisos_datos.map((x) => `<p>${esc(x)}</p>`).join("")}</div>`;
@@ -241,8 +257,9 @@ function pintar(p, dia, escn, alt, corte) {
     html += `<section class="bloque"><h2>Otras formas de llegar</h2><p>${esc(alt.error)}</p></section>`;
   } else if (alt) {
     html += `<section class="bloque"><h2>Otras formas de llegar</h2>
-      <p class="detalle">Tren, Metro y autobús calculados con nuestro planificador (Dijkstra sobre los horarios de Renfe y CRTM). Ordenadas por duración.</p>
-      ${alt.opciones.map((o) => opcionMultimodal(o, p.perfil)).join("")}</section>`;
+      <p class="detalle">Tren, Metro y autobús calculados con nuestro planificador (Dijkstra sobre los horarios de Renfe y CRTM), ordenados por hora de llegada. Al final, opciones de pago en taxi ${etq("ESTIMADO")}.</p>
+      ${alt.opciones.map((o) => opcionMultimodal(o, p.perfil)).join("")}
+      <p class="traza">${esc(alt.fuente)} ${esc(alt.fuente_taxi || "")}</p></section>`;
   } else if (escn && !escn.incidencia) {
     html += `<p><button type="button" id="ver-alt" class="secundario">Ver otras formas de llegar (tren, Metro, autobús)</button></p>`;
   }
@@ -251,7 +268,7 @@ function pintar(p, dia, escn, alt, corte) {
   const sel = escn && !escn.error ? escn.tren_previsto.trip_id : null;
   html += `<section class="bloque"><h2>Ocupación de todos los trenes del día ${etq("ESTIMADO")}</h2>
     <p class="detalle">Altura = ocupación en el tramo más lleno de tu recorrido. Barra rayada con ✕ = cancelado. Barra gris baja = tren sin dato (no Civia). Pulsa una barra para ver ese tren.</p>
-    ${grafica(dia, sel, corte)}</section>`;
+    ${grafica(dia, sel, corte && !corte.tramo ? corte : null)}</section>`;
 
   html += `<p class="traza">Fuente: ${esc(tr.fuente)} · Horario GTFS ${esc(tr.version_gtfs || "")} · Ocupación generada ${esc((tr.ocupacion_generada_utc || "").replace("T", " "))} UTC · ${esc(tr.aviso)}</p>`;
   res.innerHTML = html;
@@ -283,7 +300,7 @@ async function iniciar() {
     `<li><button type="button" class="exp" data-i="${i}"><strong>${esc(x.t)}</strong>${x.sim ? " " + etq("SIMULADO") : x.horario ? ` <span class="etq etq-inferido">SOLO HORARIO</span>` : " " + etq("REAL")}<br><span>${esc(x.d)}</span></button></li>`).join("");
   document.querySelectorAll(".exp").forEach((b) => b.addEventListener("click", () => {
     const x = EXPERIMENTOS[+b.dataset.i];
-    ponerForm({ origen: "18000", destino: "60200", perfil: "estandar", incidencia: "real", corte_linea: "C3", corte_desde: "15:30", corte_hasta: "18:30", ...x.p });
+    ponerForm({ origen: "18000", destino: "60200", perfil: "estandar", incidencia: "real", corte_linea: "C3", corte_desde: "15:30", corte_hasta: "18:30", corte_tramo: "", ...x.p });
     $("#corte-campos").hidden = (x.p.incidencia || "real") !== "corte";
     buscar();
   }));
