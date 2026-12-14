@@ -175,14 +175,17 @@ export const ETIQUETA_LABEL: Record<Etiqueta, string> = {
   "menos-transbordos": "Menos transbordos",
 };
 
-export type Modo = "tren" | "bus" | "metro" | "bici" | "pie" | "espera";
-export type FiltroMedio = "todos" | "tren" | "bus" | "metro" | "bici";
+export type Modo = "tren" | "bus" | "metro" | "bici" | "taxi" | "pie" | "espera";
+export type FiltroMedio = "todos" | "tren" | "bus" | "metro" | "taxi" | "bici";
 
 export const MODO_LABEL: Record<Modo, string> = {
   tren: "Cercanías",
-  bus: "Autobús simulado",
-  metro: "Metro de Madrid (simulado)",
-  bici: "BiciMAD (simulado)",
+  // Sin «simulado» en el nombre: con backend son horarios reales del CRTM. En modo sin backend,
+  // la franja superior ya dice que todo es simulado.
+  bus: "Autobús",
+  metro: "Metro de Madrid",
+  bici: "BiciMAD",
+  taxi: "Taxi (tiempo y precio estimados)",
   pie: "A pie",
   espera: "Espera",
 };
@@ -192,6 +195,7 @@ export const FILTRO_MEDIO_LABEL: Record<FiltroMedio, string> = {
   tren: "Tren",
   bus: "Autobús",
   metro: "Metro",
+  taxi: "Taxi",
   bici: "Bicicleta",
 };
 
@@ -219,7 +223,11 @@ export interface Acceso {
 export interface AlternativaBase {
   id: string;
   etiquetas: readonly Etiqueta[];
-  modo: "tren" | "bus" | "metro" | "bici";
+  modo: "tren" | "bus" | "metro" | "bici" | "taxi";
+  /** Opción de pago (taxi): se muestra aparte y nunca como recomendada. */
+  privado?: boolean;
+  /** Precio orientativo, p. ej. «30–38 €» (ESTIMADO). */
+  precio?: string;
   tipo: string;
   operador: string;
   titulo: string;
@@ -599,6 +607,8 @@ export interface DatosViaje {
   notaAlternativas: string;
   notaHorarios: string;
   fuentes?: string | undefined;
+  /** «¿Esperar o cambiar?» calculado por el planificador del backend, con sus cifras. */
+  decision?: { recomendacion: string; texto: string } | undefined;
 }
 
 export const DATOS_MOCK: DatosViaje = {

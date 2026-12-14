@@ -140,11 +140,13 @@ function DetallePage() {
                       ? "w-[3px] bg-brand-deep"
                       : t.modo === "metro"
                         ? "w-[3px] bg-access"
-                        : t.modo === "bici"
-                          ? "w-[3px] bg-success"
-                          : t.modo === "bus"
-                            ? "w-[3px] bg-foreground"
-                            : "border-l-[3px] border-dotted border-muted-foreground",
+                        : t.modo === "taxi"
+                          ? "w-[3px] bg-warning"
+                          : t.modo === "bici"
+                            ? "w-[3px] bg-success"
+                            : t.modo === "bus"
+                              ? "w-[3px] bg-foreground"
+                              : "border-l-[3px] border-dotted border-muted-foreground",
                   )}
                   aria-hidden
                 />

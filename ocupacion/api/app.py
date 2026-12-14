@@ -388,7 +388,10 @@ def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "20
                  hora: str = "16:00", perfil: str = Query("estandar", pattern="^(estandar|silla)$"),
                  corte: str | None = Query(None, description="SIMULADO: LINEA,HH:MM,HH:MM[,ESTACION_A,ESTACION_B], "
                                                      "p. ej. C3,15:30,18:30 (toda la línea) o "
-                                                     "C3,15:30,18:30,60102,60103 (interrumpida entre Getafe Industrial y Pinto)")):
+                                                     "C3,15:30,18:30,60102,60103 (interrumpida entre Getafe Industrial y Pinto)"),
+                 retraso: str | None = Query(None, description="SIMULADO: TRIP_ID,MIN. Retrasa ese tren MIN minutos "
+                                                       "(p. ej. el tren del viajero detenido en una estación); se "
+                                                       "aplica después del corte, así que ese tren sigue circulando")):
     """Alternativas multimodales ante una incidencia (Cercanías, regional, Metro y autobuses del CRTM).
 
     Devuelve opciones con distintos criterios (recomendada, sin Cercanías, sin tren, menos transbordos,
@@ -416,6 +419,21 @@ def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "20
         P = red.paradas
         corte_info = dict(linea=c[0], desde=c[1], hasta=c[2], viajes_afectados=n, etiqueta="SIMULADO",
                           tramo=[P.nombre[_plan.nodo(red, g)] for g in tramo] if tramo else None)
+    retraso_info = None
+    if retraso:
+        try:
+            tid, minutos = retraso.rsplit(",", 1)
+            minutos = int(minutos)
+        except ValueError:
+            raise HTTPException(422, "retraso debe ser TRIP_ID,MIN")
+        n = 0
+        for v_ in red.viajes:
+            if v_["trip_id"] == tid or v_["base_trip"] == tid:
+                inc[v_["trip_id"]] = {"cancelado": False, "retraso_s": minutos * 60, "simulado": True}
+                n += 1
+        if not n:
+            raise HTTPException(404, f"El tren {tid} no está en la red del {fecha}")
+        retraso_info = dict(trip_id=tid, minutos=minutos, etiqueta="SIMULADO")
     try:
         pl = _plan.plan(red, _gid(origen), _gid(destino), hora, inc, perfil, otro_lado=otro_lado)
     except KeyError as e:
@@ -432,7 +450,7 @@ def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "20
     return limpio(dict(
         origen=origen, destino=destino, fecha=fecha, hora=hora, perfil=perfil,
         incidencias="REAL (cancelaciones y retrasos de Cercanías del GTFS-RT capturado)",
-        corte=corte_info, decision=pl["decision"], aviso_accesibilidad=_plan.aviso_perfil(ops, perfil), opciones=ops,
+        corte=corte_info, retraso_simulado=retraso_info, decision=pl["decision"], aviso_accesibilidad=_plan.aviso_perfil(ops, perfil), opciones=ops,
         avisos_datos=getattr(red, "avisos", []),
         algoritmo="Dijkstra dependiente del tiempo sobre paradas (viajes con horario + transbordos a pie ≤ 400 m)",
         fuente=_plan.FUENTE, fuente_taxi=_plan.FUENTE_TAXI,

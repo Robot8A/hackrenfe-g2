@@ -88,6 +88,13 @@ interface ApiViaje {
 
 interface ApiTramo {
   modo: string;
+  trip_id?: string;
+  /** Solo taxi (ESTIMADO). */
+  km?: number;
+  euros_min?: number;
+  euros_max?: number;
+  tarifa?: string;
+  espera_min?: number;
   linea?: string;
   nombre_linea?: string;
   desde: string;
@@ -113,11 +120,15 @@ interface ApiOpcion {
   tramos: ApiTramo[];
   criterio: string;
   motivo: string;
+  privado?: boolean;
+  coste_taxi_eur?: [number, number] | null;
 }
 
 interface ApiAlternativas {
   opciones: ApiOpcion[];
   fuente?: string;
+  fuente_taxi?: string;
+  decision?: { recomendacion: string; texto: string };
 }
 
 // ------------------------------------------------------------------ utilidades
@@ -177,6 +188,7 @@ function cochesDe(oc: ApiOcupacion | undefined): Coche[] {
 
 function modoDe(m: string): Modo {
   if (m === "pie") return "pie";
+  if (m === "taxi") return "taxi";
   if (m === "cercanias" || m === "regional" || m === "tren") return "tren";
   if (m === "metro" || m === "metro_ligero") return "metro";
   return "bus";
@@ -190,6 +202,7 @@ const NOMBRE_MODO: Record<string, string> = {
   urbano: "Autobús urbano",
   interurbano: "Autobús interurbano",
   emt: "Autobús EMT",
+  taxi: "Taxi",
 };
 
 function nombreModo(m: string): string {
@@ -219,6 +232,23 @@ function tramosDe(op: ApiOpcion, desde: string): TramoHorario[] {
           ? `A pie hasta ${tr.hasta === "Destino" ? "el destino" : tr.hasta} (${tr.metros} m)`
           : `A pie hasta ${tr.hasta}`,
         minutos: Math.max(minutos, tr.metros && tr.metros > 40 ? 1 : 0),
+      });
+      continue;
+    }
+    if (tr.modo === "taxi") {
+      push({
+        modo: "taxi",
+        descripcion: `Taxi hasta ${tr.hasta}${tr.km ? ` (unos ${Math.round(tr.km)} km)` : ""}`,
+        detalle: [
+          tr.euros_min != null
+            ? `${tr.euros_min}–${tr.euros_max} € ESTIMADO (tarifa ${tr.tarifa ?? "T1"})`
+            : undefined,
+          tr.espera_min ? `incluye ${tr.espera_min} min hasta encontrar taxi` : undefined,
+          "sin tráfico en tiempo real",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        minutos,
       });
       continue;
     }
@@ -311,6 +341,7 @@ export async function cargarDatosBackend(signal?: AbortSignal): Promise<DatosVia
         fecha: DEMO.fecha,
         hora: horaActual,
         corte: `${linea},${horaActual},${sumarMin(horaActual, retraso)}`,
+        retraso: `${v.trip_id},${retraso}`,
       },
       signal,
     ).catch((): ApiAlternativas => ({ opciones: [] })),
@@ -415,45 +446,77 @@ export async function cargarDatosBackend(signal?: AbortSignal): Promise<DatosVia
     esperaMin: retraso,
   };
 
-  const otras: Alternativa[] = alts.opciones.map((op, i) => {
+  // «Seguir en tu tren» ya es la opción «continuar»: no se repite la del planificador.
+  const esElMismoTren = (op: ApiOpcion) => {
+    const v_ = op.tramos.filter((t) => t.modo !== "pie");
+    return v_.length > 0 && v_.every((t) => t.modo === "cercanias" && t.trip_id === v.trip_id);
+  };
+  const opciones = alts.opciones
+    .filter((op) => !esElMismoTren(op))
+    .sort((a, b) => Number(Boolean(a.privado)) - Number(Boolean(b.privado)));
+
+  const otras: Alternativa[] = opciones.map((op, i) => {
     const tramos = tramosDe(op, horaActual);
     const acc = accesibilidadDe(op);
-    const lineas = op.tramos.filter((t) => t.modo !== "pie" && t.linea).map((t) => t.linea!);
-    const conTren = op.tramos.some((t) => modoDe(t.modo) === "tren");
-    const conBus = op.tramos.some((t) => modoDe(t.modo) === "bus");
-    const modo: Alternativa["modo"] = conTren
-      ? "tren"
-      : op.tramos.some((t) => modoDe(t.modo) === "metro")
-        ? "metro"
-        : "bus";
-    const primero = op.tramos.find((t) => t.modo !== "pie");
+    const vehiculos = op.tramos.filter((t) => t.modo !== "pie");
+    const lineas = vehiculos.filter((t) => t.linea).map((t) => t.linea!);
+    const modos = new Set(vehiculos.map((t) => modoDe(t.modo)));
+    const modo: Alternativa["modo"] = modos.has("taxi")
+      ? "taxi"
+      : modos.has("tren")
+        ? "tren"
+        : modos.has("metro") && !modos.has("bus")
+          ? "metro"
+          : "bus";
+    const primero = vehiculos[0];
     const llegadaOp = tramos.at(-1)?.fin ?? op.llegada;
+    const etiquetaTramo = (t: ApiTramo) =>
+      t.modo === "taxi"
+        ? "Taxi"
+        : modoDe(t.modo) === "tren"
+          ? (t.linea ?? "Tren")
+          : modoDe(t.modo) === "metro"
+            ? `Metro ${t.linea ?? ""}`.trim()
+            : `Bus ${t.linea ?? ""}`.trim();
+    const soloTren = modos.size === 1 && modos.has("tren");
+    const precio = op.coste_taxi_eur
+      ? `${op.coste_taxi_eur[0]}–${op.coste_taxi_eur[1]} €`
+      : undefined;
     return {
       id: `op-${i + 1}`,
       etiquetas: [],
       modo,
       tipo: op.criterio,
-      operador:
-        conTren && !conBus
-          ? `Renfe Cercanías · ${lineas.join(", ")}`
-          : `${[...new Set(op.tramos.filter((t) => t.modo !== "pie").map((t) => nombreModo(t.modo)))].join(" + ")} · ${lineas.join(" → ")}`,
+      operador: soloTren
+        ? `Renfe · ${lineas.join(", ")}`
+        : `${[...new Set(vehiculos.map((t) => nombreModo(t.modo)))].join(" + ")}`,
       titulo:
-        conTren && !conBus && primero
+        soloTren && vehiculos.length === 1 && primero
           ? `Siguiente ${primero.linea} desde ${primero.desde} a las ${primero.salida}`
-          : `${lineas.length > 1 ? "Autobuses" : "Autobús"} ${lineas.join(" → ")}`,
+          : vehiculos.length === 1 && primero?.modo === "taxi"
+            ? `Taxi directo hasta ${primero.hasta}`
+            : vehiculos.map(etiquetaTramo).join(" → "),
       estadoInfo: [
         ...new Set(
-          op.tramos.flatMap((t) => [t.etiqueta_horario, t.etiqueta_retraso]).filter(Boolean),
+          op.tramos
+            .flatMap((t) =>
+              t.modo === "taxi"
+                ? ["Taxi: tiempo y precio ESTIMADOS"]
+                : [t.etiqueta_horario, t.etiqueta_retraso],
+            )
+            .filter(Boolean),
         ),
       ]
         .map((e) => e!.replace("REAL (GTFS publicado)", "Horario REAL (GTFS)"))
         .join(" · "),
+      ...(op.privado ? { privado: true } : {}),
+      ...(precio ? { precio } : {}),
       tramos,
       transbordos: op.transbordos,
       accesibilidad: acc.estado,
       accesos: acc.accesos,
       motivo: op.motivo,
-      mapa: conTren ? { tren: [px, destino] } : { bus: [px, destino] },
+      mapa: modos.has("tren") ? { tren: [px, destino] } : { bus: [px, destino] },
       salida: horaActual,
       llegada: llegadaOp,
       duracionMin: minutosEntre(horaActual, llegadaOp),
@@ -465,18 +528,20 @@ export async function cargarDatosBackend(signal?: AbortSignal): Promise<DatosVia
   // Etiquetas calculadas, no inventadas: la que antes llega, la de menos transbordos y la
   // recomendada (llegada + 10 min por transbordo, y las accesibles primero).
   const todas = [continuar, ...otras];
-  const min = (f: (a: Alternativa) => number) => Math.min(...todas.map(f));
+  // El taxi (de pago, ESTIMADO) nunca se etiqueta como recomendado ni como el más rápido.
+  const publicas = todas.filter((a) => !a.privado);
+  const min = (f: (a: Alternativa) => number) => Math.min(...publicas.map(f));
   const llegaMin = (a: Alternativa) => a.duracionMin;
   const puntos = (a: Alternativa) =>
     a.duracionMin + 10 * a.transbordos + (a.accesibilidad === "con-barreras" ? 30 : 0);
-  const mejor = todas.reduce((a, b) => (puntos(b) < puntos(a) ? b : a));
-  for (const a of todas) {
+  const mejor = publicas.reduce((a, b) => (puntos(b) < puntos(a) ? b : a));
+  for (const a of publicas) {
     const et: Etiqueta[] = [];
     if (a === mejor) et.push("recomendada");
     if (llegaMin(a) === min(llegaMin) && a !== mejor) et.push("rapida");
     if (
       a.transbordos === min((x) => x.transbordos) &&
-      todas.filter((x) => x.transbordos === a.transbordos).length === 1
+      publicas.filter((x) => x.transbordos === a.transbordos).length === 1
     )
       et.push("menos-transbordos");
     a.etiquetas = et;
@@ -530,6 +595,7 @@ export async function cargarDatosBackend(signal?: AbortSignal): Promise<DatosVia
     notaAlternativas: "Horarios reales de Renfe y CRTM",
     notaHorarios:
       "Horarios del GTFS publicado de Renfe y CRTM; la ocupación es una estimación del Grupo 2.",
-    fuentes: alts.fuente ?? v.trazabilidad?.fuente,
+    fuentes: [alts.fuente ?? v.trazabilidad?.fuente, alts.fuente_taxi].filter(Boolean).join(" "),
+    decision: alts.decision,
   };
 }

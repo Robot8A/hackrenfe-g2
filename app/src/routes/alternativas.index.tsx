@@ -21,10 +21,12 @@ import {
   type FiltroMedio,
 } from "@/lib/viaje";
 
-const MEDIOS: readonly FiltroMedio[] = ["todos", "tren", "bus", "metro", "bici"];
+const MEDIOS: readonly FiltroMedio[] = ["todos", "tren", "bus", "metro", "taxi", "bici"];
 
 function parseMedio(v: unknown): FiltroMedio | undefined {
-  return v === "tren" || v === "bus" || v === "metro" || v === "bici" ? v : undefined;
+  return v === "tren" || v === "bus" || v === "metro" || v === "taxi" || v === "bici"
+    ? v
+    : undefined;
 }
 
 export const Route = createFileRoute("/alternativas/")({
@@ -113,6 +115,24 @@ function AlternativasPage() {
             Desde {VIAJE.paradaActual} · {VIAJE.horaActual} · {datos.notaAlternativas}
           </p>
         </div>
+
+        {datos.decision && (
+          <section
+            role="status"
+            aria-labelledby="decision-titulo"
+            className="rounded-3xl border-2 border-primary bg-card p-4"
+          >
+            <h2 id="decision-titulo" className="flex items-center gap-2 text-base font-bold">
+              {datos.decision.recomendacion === "esperar"
+                ? "¿Esperar o cambiar? Espera"
+                : datos.decision.recomendacion === "cambiar"
+                  ? "¿Esperar o cambiar? Cambia"
+                  : "¿Esperar o cambiar?"}{" "}
+              <Nuevo />
+            </h2>
+            <p className="mt-1 text-sm">{datos.decision.texto}</p>
+          </section>
+        )}
 
         <div
           className="flex flex-wrap gap-1.5"
@@ -262,7 +282,9 @@ function AlternativaCard({
           "block rounded-3xl border bg-card p-4 transition-colors hover:border-primary",
           a.etiquetas.includes("recomendada")
             ? "border-2 border-foreground"
-            : "border-foreground/30",
+            : a.privado
+              ? "border-dashed border-foreground/50"
+              : "border-foreground/30",
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -278,6 +300,7 @@ function AlternativaCard({
           </div>
           <p className="flex items-center gap-1 text-sm font-bold tabular-nums">
             <Clock className="size-4" aria-hidden /> {a.duracionMin} min
+            {a.precio && <span className="ml-1.5 rounded-md bg-warning/20 px-1.5">{a.precio}</span>}
           </p>
         </div>
 

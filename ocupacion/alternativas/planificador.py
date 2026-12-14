@@ -38,6 +38,7 @@ TAXI_PENAL_EURO = 20                         # s de coste por € en la búsqued
 FUENTE_TAXI = ("Taxi ESTIMADO: distancia en línea recta × 1,25, velocidad media sin tráfico en tiempo "
                "real y tarifa del Área de Prestación Conjunta de Madrid (BOCM 18-12-2024). Orientativo.")
 VENTANA = 2 * 3600                           # no se esperan más de 2 h a un vehículo
+MAX_RETRASO = 90 * 60                        # retraso máximo que se tiene en cuenta al buscar salidas
 FUENTE = ("Horarios: Renfe Operadora (CC-BY-4.0) y CRTM (licencia de uso del CRTM). "
           "Incidencias: GTFS-RT de Renfe capturado por el equipo.")
 
@@ -178,7 +179,9 @@ def dijkstra(red: Red, origen: int, destino: int, salida: int, inc: dict, perfil
         listo = hora + (MARGEN_TRANSBORDO if pred[0] == "viaje" else MARGEN_SUBIDA)
         deps = red.salidas_por_parada.get(u, [])
         vistos = set()
-        for dep, vi, pos in deps[bisect_left(deps, (int(listo), -1, -1)):]:
+        # Se empieza a mirar hasta MAX_RETRASO antes: un tren con retraso cuya hora programada ya pasó
+        # puede no haber salido aún (dep + retraso ≥ listo).
+        for dep, vi, pos in deps[bisect_left(deps, (int(listo) - MAX_RETRASO, -1, -1)):]:
             v_ = red.viajes[vi]
             i = inc.get(v_["trip_id"], {})
             retraso = i.get("retraso_s", 0)
@@ -301,7 +304,8 @@ OPCIONES = [
     ("Esperar a Cercanías", dict(excluir_modos={"regional", "metro", "metro_ligero", "interurbano", "urbano"},
                                  ventana=5 * 3600)),
 ]
-MAX_FACTOR, MAX_EXTRA_MIN = 2.0, 60   # se descartan opciones mucho peores que la mejor
+MAX_FACTOR, MAX_EXTRA_MIN = 2.0, 90   # se descartan opciones mucho peores que la mejor (en trayectos
+                                      # cortos se admiten hasta 90 min más: comparar también informa)
 
 
 def nodo(red: Red, gid: str) -> int:
@@ -398,7 +402,7 @@ def plan(red: Red, origen: str, destino: str, hora: str, inc: dict, perfil: str 
     publico.sort(key=lambda r: a_seg(r["llegada"]) if a_seg(r["llegada"]) >= s else a_seg(r["llegada"]) + 86400)
     if publico:
         mejor = publico[0]["duracion_min"]
-        publico = [r for r in publico if r["duracion_min"] <= min(mejor * MAX_FACTOR, mejor + MAX_EXTRA_MIN)]
+        publico = [r for r in publico if r["duracion_min"] <= max(mejor * MAX_FACTOR, mejor + MAX_EXTRA_MIN)]
 
     # esperar al siguiente Cercanías directo (un solo tren, sin transbordos)
     esperar = dijkstra(red, o, d, s, inc, perfil=perfil, excluir_modos=TRANSPORTE_PUBLICO - {"cercanias"},

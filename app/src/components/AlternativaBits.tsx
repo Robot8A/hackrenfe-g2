@@ -4,6 +4,7 @@ import {
   Ban,
   Bike,
   Bus,
+  CarTaxiFront,
   ChevronRight,
   CircleCheck,
   CircleHelp,
@@ -103,6 +104,7 @@ const MODO_ICON = {
   bus: Bus,
   metro: TramFront,
   bici: Bike,
+  taxi: CarTaxiFront,
   pie: Footprints,
   espera: Hourglass,
 } as const;
@@ -159,6 +161,10 @@ export function TramosBarra({ tramos }: { tramos: readonly TramoHorario[] }) {
           ) : t.modo === "metro" ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-access px-1.5 py-0.5 font-bold text-white">
               <TramFront className="size-3.5" aria-hidden /> Metro
+            </span>
+          ) : t.modo === "taxi" ? (
+            <span className="inline-flex items-center gap-1 rounded-md border border-dashed border-foreground/60 px-1.5 py-0.5 font-bold">
+              <CarTaxiFront className="size-3.5" aria-hidden /> Taxi
             </span>
           ) : t.modo === "bici" ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-success/15 px-1.5 py-0.5 font-bold text-success">

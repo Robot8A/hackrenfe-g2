@@ -28,6 +28,25 @@
 
    Si la API no responde, la app usa los datos simulados de antes y lo dice en la franja superior.
 
+## Integración con el backend final (rama motis-backend)
+
+- **¿Esperar o cambiar?** Encima de las alternativas, la frase con cifras que calcula el planificador
+  (`decision` de `/v1/alternativas`). Ejemplo: «Te compensa esperar al Cercanías: llegarás a las 17:14».
+- **Tu tren sigue vivo en el planificador.** La app pide las alternativas con
+  `retraso=<trip_id>,<min>` (SIMULADO): tu tren va con retraso y el resto de la línea está cortada
+  mientras dura la incidencia. Antes, el corte cancelaba también tu tren.
+- **Taxi** (filtro *Taxi*): taxi directo y taxi + tren, con tiempo y precio ESTIMADOS (tarifa del Área de
+  Prestación Conjunta de Madrid, BOCM 18-12-2024). Nunca se etiqueta como recomendado y solo aparece si
+  llega antes que el transporte público. Con `VITE_DEMO_RETRASO=45` aparece en la demo (39–50 €).
+- Cortes por tramo (`corte=C3,HH:MM,HH:MM,60102,60103`): trenes hasta el corte, autobús puente y tren
+  desde el otro lado. Disponibles en la API y en la interfaz de experimentos (`/app`).
+
+Sin Docker (Windows, desarrollo):
+```bash
+cd ocupacion && G2_DATA=../data python -m uvicorn api.app:app --port 8000   # API
+cd app && bun install && bun dev                                               # front (VITE_API_URL en .env.local)
+```
+
 ## Qué es real y qué no (se ve en la franja negra superior)
 
 | Dato | Etiqueta |
