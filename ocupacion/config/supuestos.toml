@@ -1,0 +1,147 @@
+# Supuestos del generador de ocupación sintética · Grupo 2
+# -----------------------------------------------------------------------------
+# Todo lo de este fichero es un SUPUESTO, no un dato de Renfe. Cada valor lleva
+# su nivel de confianza. Hay que revisarlo con las fichas técnicas públicas de
+# cada serie antes de presentarlo como cifra.
+# Al cambiar un valor se regenera el dataset; el código no lleva cifras fijas.
+
+[general]
+nucleo_prefijo = "10"          # prefijo de route_id del núcleo (10 = Madrid)
+nucleo_2018 = "MADRID"         # valor de NUCLEO_CERCANIAS en viajeros 2018
+factor_crecimiento_2018 = 1.0  # demanda 2026 / demanda 2018; sin dato fiable → 1.0
+semilla = 2026                 # reproducibilidad del ruido
+ruido_sigma = 0.12             # dispersión lognormal de la demanda por viaje
+# Series que registran ocupación (Renfe no la publica). Solo de estas se publica la
+# ocupación estimada; el resto de viajes sale como «sin dato de ocupación».
+series_con_dato_ocupacion = ["civia_462", "civia_463", "civia_464", "civia_465"]
+fiestas = ["2026-12-07", "2026-12-08", "2026-12-25", "2027-01-01", "2027-01-06"]
+
+# Demanda relativa a un laborable medio (la curva de 2018 no dice el tipo de día:
+# se supone laborable). Confianza: media.
+[factor_dia]
+laborable = 1.00
+viernes = 0.95
+sabado = 0.50
+domingo_festivo = 0.38
+
+# Reglas de ocupación → OccupancyStatus de GTFS-RT (estándar del feed).
+[umbrales]
+vacio_sobre_sentadas = 0.05        # < 5 % de los asientos → EMPTY
+muchos_asientos_sobre_sentadas = 0.50
+pocos_asientos_sobre_sentadas = 0.90
+de_pie_sobre_total = 0.70          # hasta 70 % de la capacidad total → STANDING_ROOM_ONLY
+muy_lleno_sobre_total = 0.95       # hasta 95 % → CRUSHED; por encima → FULL
+doble_composicion_sobre_total = 0.85  # carga punta de una unidad por encima → se acopla 2.ª unidad
+pmr_dificil_sobre_total_coche = 0.80  # coche PMR por encima → espacio PMR difícil de alcanzar
+
+# Incidencias (los datos de entrada son REALES: TripUpdate del día).
+[incidencias]
+retraso_maximo_considerado_s = 3600  # se ignoran retrasos absurdos del feed
+multiplicador_retraso_max = 2.0      # el viajero acumulado no más que duplica la carga
+intervalo_por_defecto_min = 15       # si no se puede calcular el intervalo entre trenes
+
+# -----------------------------------------------------------------------------
+# Flota. Capacidades aproximadas (4 viajeros/m² de pie), confianza BAJA:
+# verificar con la ficha técnica de cada serie antes del pitch.
+# pesos_coche: reparto de la carga entre coches (cabeza → cola); los coches
+# centrales, más cerca de los accesos, suelen ir más llenos.
+# --- Familia Civia (CAF / Alstom / Siemens). Fuente: es.wikipedia.org/wiki/Civia
+# (revisión 175990259), consultada el 14 dic 2026. Confianza: MEDIA (Wikipedia; contrastar
+# con la ficha de Renfe). Composición: A1/A2 = coches extremos, A3 = intermedio de PISO BAJO
+# con área PMR, WC, bicicletas y rampa automática; A4/A5 = intermedios de piso normal.
+# Cualquier Civia se acopla en mando múltiple con cualquier otro (máx. 3 unidades), pero
+# el andén limita la longitud: ver [asignacion].longitud_max_m.
+# plazas_pmr: la página NO da la cifra; 2 por coche A3 es un SUPUESTO.
+[modelos.civia_462]
+nombre = "Civia 462"
+composicion = "A1-A2"
+coches = 2
+longitud_m = 44.8
+sentadas = 124
+capacidad_total = 414
+plazas_pmr = 0          # sin coche A3: sin área PMR de piso bajo según su composición
+coche_pmr = 0
+acceso_a_nivel = false
+max_unidades = 3
+pesos_coche = [1.0, 1.0]
+
+[modelos.civia_463]
+nombre = "Civia 463"
+composicion = "A1-A3-A2"
+coches = 3
+longitud_m = 65.55
+sentadas = 169
+capacidad_total = 607
+plazas_pmr = 2
+coche_pmr = 2
+acceso_a_nivel = true
+max_unidades = 3
+pesos_coche = [0.92, 1.16, 0.92]
+
+[modelos.civia_464]
+nombre = "Civia 464"
+composicion = "A1-A4-A3-A2"
+coches = 4
+longitud_m = 80.30
+sentadas = 223
+capacidad_total = 832
+plazas_pmr = 2
+coche_pmr = 3
+acceso_a_nivel = true
+max_unidades = 3
+pesos_coche = [0.88, 1.10, 1.12, 0.90]
+
+[modelos.civia_465]
+nombre = "Civia 465"
+composicion = "A1-A5-A3-A4-A2"
+coches = 5
+longitud_m = 98.05
+sentadas = 277
+capacidad_total = 997
+plazas_pmr = 2
+coche_pmr = 3
+acceso_a_nivel = true
+max_unidades = 2
+pesos_coche = [0.85, 1.05, 1.15, 1.05, 0.90]
+
+[modelos.s446]
+nombre = "Serie 446/447"
+coches = 3
+longitud_m = 68.0     # aproximada
+sentadas = 228
+capacidad_total = 650
+plazas_pmr = 0
+coche_pmr = 0
+acceso_a_nivel = false
+max_unidades = 3
+pesos_coche = [0.92, 1.16, 0.92]
+
+[modelos.s450]
+nombre = "Serie 450/451 (dos pisos)"
+coches = 6
+longitud_m = 160.0    # aproximada
+sentadas = 900
+capacidad_total = 2000
+plazas_pmr = 0
+coche_pmr = 0
+acceso_a_nivel = false
+max_unidades = 2
+pesos_coche = [0.85, 1.00, 1.15, 1.15, 1.00, 0.85]
+
+# Asignación de modelo por línea. Regla: el GTFS dice si el viaje es accesible
+# (trips.wheelchair_accessible, dato REAL). Accesible → modelo accesible de la
+# línea; no accesible → modelo no accesible de la línea. Confianza: media
+# (coherente con el GTFS: C5 100 % no accesible = 446; C1/C3/C4 100 % accesibles = Civia).
+[asignacion]
+# Viaje accesible → la composición Civia más pequeña (1 o más unidades, cualquier mezcla de
+# series) que cubra la demanda planificada sin pasar de longitud_max_m y que tenga al menos
+# un coche A3 (si el GTFS dice que el viaje es accesible, el tren debe tener área PMR).
+civia_series = ["civia_462", "civia_463", "civia_464", "civia_465"]
+civia_max_unidades = 3       # «Mando múltiple: 3» (Wikipedia)
+longitud_max_m = 200.0       # SUPUESTO: longitud útil de andén en Cercanías Madrid
+no_accesible_por_defecto = "s446"
+
+[asignacion.no_accesible_por_linea]
+C2 = "s450"
+C7 = "s450"
+C5 = "s446"
