@@ -1,0 +1,109 @@
+# Ocupación sintética de Cercanías Madrid · Grupo 2
+
+Renfe no publica la ocupación de los trenes. Este generador la **estima** viaje a viaje y parada a parada. Usa los datos reales capturados por el equipo y unos supuestos explícitos que se pueden cambiar. **Nada de lo que produce es un dato oficial**, y cada columna lleva su etiqueta.
+
+## Ejecutar
+
+```bash
+pip install pandas pyarrow numpy          # Python 3.11 o superior
+# 1. Copia local de la rama gtfs-rt-aggregator de este repo en ../data/repo-g2 (o indícala con --repo)
+# 2. La curva de viajeros 2018 ya viene en fuentes/viajeros_franja_2018.csv (API CKAN de Renfe, recurso 566dcfa2-…, CC-BY-4.0)
+python generar_ocupacion.py --fechas 2026-12-06:2026-12-14
+```
+
+La salida queda en `../data/ocupacion/`:
+
+| Fichero | Grano | Etiqueta |
+|---|---|---|
+| `ocupacion_tren_<fecha>.parquet` / `.csv` | viaje × parada | **ESTIMADO** (ocupación) · **INFERIDO** (modelo de tren) · **REAL** (accesibilidad, retrasos, cancelaciones) |
+| `ocupacion_coche_<fecha>.parquet` | viaje × parada × coche | **SIMULADO** |
+| `informe_<fecha>.json` | día | comprobaciones de plausibilidad |
+
+## Cómo se calcula
+
+| Paso | Entrada | Tipo |
+|---|---|---|
+| 1. Viajes, paradas y horas del día | GTFS del día (snapshot del agregador) | REAL |
+| 2. Cuánta gente sube y baja en cada estación cada 30 min | Viajeros por estación y franja, 2018 | REAL (2018) |
+| 3. Ajuste por tipo de día (laborable, viernes, sábado, domingo o festivo) | `supuestos.toml` | SUPUESTO |
+| 4. **Reparto de las subidas** de cada estación y franja entre los trenes que salen de ella, según el atractivo de sus destinos (bajadas de 2018 en las paradas siguientes) | modelo gravitatorio | ESTIMADO |
+| 5. **Bajadas**: cada viajero baja en una parada posterior con probabilidad proporcional a las bajadas de esa estación; los trayectos de una sola parada se penalizan | modelo gravitatorio | ESTIMADO |
+| 6. **Carga** = subidas acumuladas − bajadas acumuladas | | ESTIMADO |
+| 7. **Modelo de tren**: `trips.wheelchair_accessible` del GTFS decide si es accesible (Civia) o no (446 o 450 según la línea) | GTFS + `supuestos.toml` | INFERIDO |
+| 8. **Composición** simple o doble: se acopla otra unidad si la carga media planificada supera el 85 % | regla | SUPUESTO |
+| 9. **Incidencias reales**: un tren cancelado cede sus viajeros a los demás trenes de esa estación y franja; un tren retrasado recoge a los que llegan al andén mientras tanto. **La demanda total se conserva** | TripUpdate del día | REAL → ESTIMADO |
+| 10. Nivel de ocupación con el **enum `OccupancyStatus` de GTFS-RT** y texto claro («Pocos asientos libres») | umbrales | ESTIMADO |
+| 11. **Accesibilidad**: tren y estación (`wheelchair_boarding`), con tres estados (accesible, no accesible, desconocido). Si hay un aviso de ascensor, «no accesible / sin confirmar» | GTFS + Alert | REAL |
+| 12. Reparto por **coche**, con los coches centrales más cargados, y estado del **espacio PMR** (difícil de alcanzar si su coche va por encima del 80 %) | pesos del modelo + ruido | SIMULADO |
+
+## Alcance: solo trenes Civia
+Solo se publica la ocupación de los trenes **Civia (series 462 a 465)**. Según el equipo, son los que llevan pantallas de información y registran la ocupación, aunque Renfe no la publica. El dataset muestra lo que se vería si Renfe la abriera.
+- Los viajes que el GTFS marca **no accesibles** no pueden ser Civia, porque todo Civia accesible lleva un coche A3. Siguen la regla anterior (series 446 y 450).
+- **Esos viajes se siguen simulando**, porque sus viajeros existen. Si se quitaran, los Civia absorberían una demanda que no les toca. Lo que cambia es la salida: `carga`, `ocupacion_*` y `occupancy_status` quedan vacíos, `con_dato_ocupacion = False`, `etiqueta_ocupacion = "NO DISPONIBLE"` y el texto es «Sin dato de ocupación (tren no Civia)».
+- Cobertura el 10 dic: 703 de 1 196 viajes. Es del **100 % en la C1, C3, C4, C4a y C4b**, del 74 % en la C10, del 46 % en la C8a, del 33 % en la C2, del 22 % en la C8b, del 9 % en la C7 y del 0 % en la C5.
+
+## Flota Civia (fuente: es.wikipedia.org/wiki/Civia, consultada el 14 dic 2026)
+
+| Serie | Composición | Coches | Longitud | Sentadas | Total | De pie* | Plazas por metro | Coche PMR (A3) |
+|---|---|---|---|---|---|---|---|---|
+| 462 | A1-A2 | 2 | 44,8 m | 124 | 414 | 290 | 9,2 | **no tiene** |
+| 463 | A1-A3-A2 | 3 | 65,55 m | 169 | 607 | 438 | 9,3 | coche 2 |
+| 464 | A1-A4-A3-A2 | 4 | 80,30 m | 223 | 832 | 609 | 10,4 | coche 3 |
+| 465 | A1-A5-A3-A4-A2 | 5 | 98,05 m | 277 | 997 | 720 | 10,2 | coche 3 |
+
+\* Plazas de pie = total − sentadas (cálculo nuestro). Comunes a todas: 120 km/h, mando múltiple de hasta 3 unidades acoplables entre series, puertas de 1 300 mm de paso libre y rampa automática en el A3. La página **no da** el número de plazas PMR (suponemos 2 por cada A3) ni las líneas de cada serie.
+
+**Regla de asignación:** a cada viaje accesible según el GTFS se le da la composición Civia más pequeña, una sola unidad o una mezcla de series, que cumpla tres condiciones:
+1. lleva la punta media por debajo del 85 % de su capacidad;
+2. mide como mucho 200 m, la longitud de andén que suponemos;
+3. tiene **al menos un coche A3**. Por eso la 462 nunca circula sola en un viaje accesible.
+
+Los viajes no accesibles van con la serie 446/447 o 450/451.
+
+## Validación (10 dic 2026, laborable)
+- Subidas simuladas: **908 440**, frente a **907 489** en 2018. La demanda se conserva.
+- Punta: **Corredor del Henares (C2 y C7) hacia Atocha entre las 07:50 y las 08:30**, al 135–160 % de la capacidad nominal. La C1 del aeropuerto no pasa del 77 %.
+- El 1,2 % de las paradas supera la capacidad nominal (el ruido y las incidencias reales empujan algunos trenes por encima de lo planificado); los fines de semana, casi ninguna.
+- 1 196 viajes (116 cancelados según el feed) y 236 compuestos por más de una unidad. Lo más frecuente es una 463 sola en hora valle.
+
+## Limitaciones (hay que decirlas en el pitch)
+- La curva es de **2018**, sin fecha ni tipo de día; se supone que es un laborable medio. El factor de crecimiento hasta 2026 es 1,0 por falta de dato.
+- Los datos de 2018 cuentan validaciones, así que **los transbordos internos (Atocha, Nuevos Ministerios) no aparecen** y la carga de paso puede quedarse corta.
+- **Las capacidades de la familia Civia vienen de Wikipedia** (confianza media); **las de las series 446 y 450 son aproximadas** (confianza baja): hay que verificarlas con las fichas técnicas antes de dar cifras absolutas. Están en `config/supuestos.toml`.
+- El modelo de tren es **inferido**: los feeds no identifican la unidad física.
+- Algunos avisos de ascensor pueden ser antiguos (el feed conserva avisos de hace más de un año). Por eso se marcan como «sin confirmar» y no como «averiado».
+- El 14 dic solo tiene tiempo real hasta la hora de la última captura.
+- **Evolución:** sustituir este modelo por la ocupación de la flota conectada (300 trenes nuevos con telemetría) sin cambiar el formato de salida, que ya usa el estándar `OccupancyStatus`.
+
+Origen de los datos: Renfe Operadora (CC-BY-4.0).
+
+## API de ocupación (para acoplar al MOTIS del equipo)
+
+`api/app.py` (FastAPI). Sirve la ocupación generada y **enriquece las rutas de MOTIS** (rama `motis-backend`). MOTIS calcula la ruta con retrasos y avisos reales, y esta API añade la ocupación de los Civia, el coche accesible y el mensaje en lenguaje claro.
+
+```bash
+pip install -r requirements.txt
+uvicorn api.app:app --port 8000        # documentación interactiva en http://localhost:8000/docs
+# o con Docker: docker build -t g2-ocupacion . && docker run -p 8000:8000 -v $PWD/../data/ocupacion:/data/ocupacion g2-ocupacion
+```
+
+| Endpoint | Para qué |
+|---|---|
+| `GET /health` | Fechas con ocupación generada |
+| `GET /v1/ocupacion/viaje?trip_id=&fecha=&desde=&hasta=` | Ocupación de un viaje en un tramo: al subir, en el peor tramo y por coche, más el coche accesible (A3), el coche menos lleno y la accesibilidad de las estaciones |
+| `GET /v1/salidas?stop_id=18000&fecha=&desde_hora=&destino=60200&n=` | Próximas salidas de Atocha con ocupación |
+| `GET /v1/escenario?origen=18000&destino=60200&fecha=2026-12-11&hora=16:00` | **Ciclo completo de la demo**: tren previsto → incidencia real → mensaje claro → alternativas directas justificadas. Con un retraso, solo propone trenes que lleguen antes |
+| `POST /v1/enriquecer` | Recibe la respuesta de MOTIS `/plan` y la devuelve con `ocupacion_g2` en cada tramo de Cercanías |
+| `GET /v1/plan?...` | Proxy de MOTIS `/api/v5/plan` (`MOTIS_URL`) con el enriquecimiento ya hecho |
+
+- Acepta los identificadores de MOTIS: `renfe-cercanias_<trip_id>` (también con prefijo de fecha `YYYYMMDD_HH:MM_`) y `renfe-cercanias_<stop_id>`.
+- Cada respuesta lleva un bloque `trazabilidad` con la fuente, la versión del GTFS, la hora de generación y las etiquetas (ocupación ESTIMADO, coches SIMULADO, modelo INFERIDO, accesibilidad e incidencias REAL).
+- Los niveles se devuelven con el enum GTFS-RT `occupancy_status` y con `nivel` 1–3 al estilo SBB.
+- Datos disponibles: del 6 al 14 de diciembre con incidencias reales capturadas, y del 15 de diciembre al 12 de enero solo con el horario (`retrasos_y_cancelaciones = SIN DATO`).
+
+**Escenario de la demo (C3 Atocha → Aranjuez, viernes 11 dic 2026, incidencia REAL):**
+> «Tu tren de las 16:02 a Aranjuez está cancelado. Renfe no ha comunicado la causa. Te proponemos el de las 16:14 (sale hacia las 16:16): llega hacia las 17:01 y, según nuestra estimación, solo queda sitio de pie. La zona accesible está en el coche 2.»
+
+Otros casos reales para probar:
+- `fecha=2026-12-09&hora=08:50`: cancelación por la mañana, con el tren casi vacío.
+- `fecha=2026-12-10&hora=19:50`: retraso de 13 min; la API recomienda seguir en el tren.
