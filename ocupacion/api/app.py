@@ -325,3 +325,9 @@ async def plan(request: Request):
     if r.status_code != 200:
         raise HTTPException(r.status_code, r.text[:500])
     return enriquecer_plan(r.json())
+
+
+# ----------------------------------------------------------------------------- GTFS-RT estándar
+from .gtfs_rt import router as gtfs_rt_router  # noqa: E402  (al final: gtfs_rt usa tren/coche/informe)
+
+app.include_router(gtfs_rt_router)

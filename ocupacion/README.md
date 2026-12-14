@@ -101,6 +101,25 @@ uvicorn api.app:app --port 8000        # documentación interactiva en http://lo
 - Los niveles se devuelven con el enum GTFS-RT `occupancy_status` y con `nivel` 1–3 al estilo SBB.
 - Datos disponibles: del 6 al 14 de diciembre con incidencias reales capturadas, y del 15 de diciembre al 12 de enero solo con el horario (`retrasos_y_cancelaciones = SIN DATO`).
 
+### Feeds GTFS-Realtime de ocupación (estándar)
+
+La API publica la ocupación como **GTFS-RT estándar**, con los mismos `trip_id`, `route_id`, `stop_id` y `start_date` que el GTFS y el GTFS-RT de Renfe. Así se cruza con los feeds oficiales de `gtfsrt.renfe.com` sin código a medida. Es lo que Renfe podría publicar el día que abra la ocupación de sus Civia.
+
+| Feed | Mensaje y campos estándar |
+|---|---|
+| `GET /gtfs-rt/vehicle_positions.pb` | `VehiclePosition` por tren en circulación: `occupancy_status`, `occupancy_percentage` y `multi_carriage_details` (ocupación de cada coche; el coche con espacio PMR lleva «· espacio PMR» en `label`). Más `current_status`, `stop_id` y `current_stop_sequence`. `vehicle.label` lleva la serie INFERIDA |
+| `GET /gtfs-rt/trip_updates.pb?horas=2` | `TripUpdate` por tren que sale en las próximas horas, con `StopTimeUpdate.departure_occupancy_status` en cada parada pendiente |
+
+- `t=2026-12-11T16:00` (hora de Madrid) reproduce un día pasado para la demo; sin `t` se usa la hora actual. `formato=json` devuelve el mismo feed legible.
+- Trenes no Civia: `occupancy_status = NO_DATA_AVAILABLE`, como manda la especificación. Los cancelados no aparecen: la cancelación la publica Renfe en su propio feed.
+- Los `StopTimeUpdate` van con `schedule_relationship = NO_DATA`: estos feeds **no dan horas**. Los retrasos reales siguen viniendo de Renfe, y la posición de cada tren se calcula con el horario más su retraso típico real del día.
+- **Etiquetado:** GTFS-RT no tiene un campo para «dato estimado». Por eso se declara en `FeedHeader.feed_version` (`G2 ocupacion=ESTIMADO coches=SIMULADO serie=INFERIDO; gtfs=<versión>`) y en las cabeceras HTTP `X-G2-Ocupacion`, `X-G2-Reparto-Coches`, `X-G2-Modelo-Tren` y `X-G2-Aviso`.
+- MOTIS 2.11 no lee la ocupación de GTFS-RT (solo retrasos, cancelaciones y avisos). Por eso estos feeds **no se cargan en MOTIS**. La ruta enriquecida sale de `/v1/plan`, y los feeds quedan para cualquier otro consumidor GTFS-RT (la app, un panel o un validador).
+
+```bash
+curl -s 'localhost:8000/gtfs-rt/vehicle_positions.pb?t=2026-12-11T16:10&formato=json' | head -60
+```
+
 **Escenario de la demo (C3 Atocha → Aranjuez, viernes 11 dic 2026, incidencia REAL):**
 > «Tu tren de las 16:02 a Aranjuez está cancelado. Renfe no ha comunicado la causa. Te proponemos el de las 16:14 (sale hacia las 16:16): llega hacia las 17:01 y, según nuestra estimación, solo queda sitio de pie. La zona accesible está en el coche 2.»
 

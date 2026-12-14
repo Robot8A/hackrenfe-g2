@@ -5,6 +5,12 @@
 #   docker compose run --rm import    # preprocess into ./data (re-run after each prepare)
 #   docker compose up -d motis        # serve API + UI on http://localhost:8080
 #
+# Occupancy (ESTIMATED by Grupo 2, see ../ocupacion/README.md):
+#   git worktree add --detach ../data/repo-g2 origin/gtfs-rt-aggregator   # once: captured GTFS/GTFS-RT
+#   mkdir -p ../data/ocupacion                # once, so it is owned by you and not by root
+#   docker compose run --rm ocupacion-datos   # generate ../data/ocupacion (OCUPACION_FECHAS in .env)
+#   docker compose up -d ocupacion            # API + GTFS-RT occupancy feeds on http://localhost:8000
+#
 # The official image runs as a non-root "motis" user; we run as your host user
 # instead so the containers can write to the bind-mounted folders.
 
@@ -44,4 +50,32 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 60s
+      retries: 3
+
+  ocupacion-datos:
+    build: ../ocupacion
+    image: g2-ocupacion
+    profiles: [tools]
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - "../data/repo-g2:/repo:ro"          # worktree of the gtfs-rt-aggregator branch
+      - "../data/ocupacion:/data/ocupacion"
+    command: ["python", "generar_ocupacion.py", "--repo", "/repo", "--salida", "/data/ocupacion",
+              "--fechas", "${OCUPACION_FECHAS:-2026-12-06:2027-01-12}"]
+
+  ocupacion:
+    build: ../ocupacion
+    image: g2-ocupacion
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes: ["../data/ocupacion:/data/ocupacion:ro"]
+    environment:
+      MOTIS_URL: http://motis:8080          # /v1/plan proxies MOTIS and adds occupancy
+    ports: ["8000:8000"]
+    depends_on: [motis]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
       retries: 3

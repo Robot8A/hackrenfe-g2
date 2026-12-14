@@ -140,6 +140,15 @@ MOTIS prefixes GTFS IDs with the dataset name, so use the `stopId` values that
 `map/stops` returns rather than the raw GTFS ones. The full API is in
 [`openapi.yaml`](https://github.com/motis-project/motis/blob/v2.11.4/openapi.yaml).
 
+## Occupancy (estimated, Grupo 2)
+
+Renfe publishes no occupancy data. The `ocupacion` service (code in [`../ocupacion`](../ocupacion/README.md)) estimates it for each Civia train, stop and carriage. Every value is labelled ESTIMADO, SIMULADO or INFERIDO, never as real data. The service serves:
+
+- `http://localhost:8000/v1/plan?...`: the same parameters as MOTIS `/api/v5/plan`, with an `ocupacion_g2` block on each Cercanías leg.
+- `http://localhost:8000/gtfs-rt/vehicle_positions.pb` and `/gtfs-rt/trip_updates.pb`: standard GTFS-RT occupancy feeds (`occupancy_status`, `occupancy_percentage`, `multi_carriage_details`, `departure_occupancy_status`). They use Renfe's trip IDs, so they line up with the official feeds.
+
+MOTIS 2.11 ignores occupancy in GTFS-RT, so these feeds are not added to `config.base.yml`. See the commands at the top of `docker-compose.yml`.
+
 ## Limits of the data (from the Kit del Hacker)
 
 - **Vehicle positions aren't loaded.** MOTIS takes delays, cancellations and alerts. If the
