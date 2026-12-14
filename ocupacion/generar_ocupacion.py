@@ -217,12 +217,33 @@ def estado_ocupacion(carga: float, sentadas: float, total: float, u: dict) -> st
 
 
 def generar(fecha: date, repo: Path, viajeros_csv: Path, salida: Path, cfg: dict) -> dict:
+    """Calcula el día con el tiempo real capturado por el agregador y lo escribe en `salida`."""
+    df, dc, informe = calcular(fecha, repo, viajeros_csv, cfg)
+    salida.mkdir(parents=True, exist_ok=True)
+    d = fecha.isoformat()
+    df.to_parquet(salida / f"ocupacion_tren_{d}.parquet", index=False)
+    df.to_csv(salida / f"ocupacion_tren_{d}.csv", index=False, encoding="utf-8")
+    dc.to_parquet(salida / f"ocupacion_coche_{d}.parquet", index=False)
+    with open(salida / f"informe_{d}.json", "w", encoding="utf-8") as f:
+        json.dump(informe, f, ensure_ascii=False, indent=2, default=str)
+    return informe
+
+
+def calcular(fecha: date, repo: Path, viajeros_csv: Path, cfg: dict, tiempo_real=None):
+    """Ocupación de un día en memoria → (por tren y parada, por coche, informe).
+
+    tiempo_real: función opcional trip_ids → (retraso_s por viaje, cancelados, avisos de ascensor,
+    hay_rt). Por defecto, el GTFS-RT capturado por el agregador; api/vivo.py pasa el feed EN VIVO.
+    """
     g = cfg["general"]
     snap = elegir_snapshot(repo, fecha)
     trips, st, stops = cargar_gtfs(snap, fecha, g["nucleo_prefijo"])
     estaciones = set(st.stop_id)
     B, A, imputadas, total_2018 = cargar_demanda_2018(viajeros_csv, g["nucleo_2018"], estaciones)
-    retraso, cancelados, ascensor, hay_rt = cargar_tiempo_real(repo, fecha, set(trips.trip_id), cfg)
+    if tiempo_real is None:
+        retraso, cancelados, ascensor, hay_rt = cargar_tiempo_real(repo, fecha, set(trips.trip_id), cfg)
+    else:
+        retraso, cancelados, ascensor, hay_rt = tiempo_real(set(trips.trip_id))
     td = tipo_dia(fecha, cfg)
     fdia = cfg["factor_dia"][td] * g["factor_crecimiento_2018"]
     rng = np.random.default_rng(g["semilla"] + fecha.toordinal())
@@ -390,11 +411,7 @@ def generar(fecha: date, repo: Path, viajeros_csv: Path, salida: Path, cfg: dict
                     ))
 
     df = pd.DataFrame(filas); dc = pd.DataFrame(filas_coche)
-    salida.mkdir(parents=True, exist_ok=True)
     d = fecha.isoformat()
-    df.to_parquet(salida / f"ocupacion_tren_{d}.parquet", index=False)
-    df.to_csv(salida / f"ocupacion_tren_{d}.csv", index=False, encoding="utf-8")
-    dc.to_parquet(salida / f"ocupacion_coche_{d}.parquet", index=False)
 
     vivos = df[df.carga.notna()]
     informe = dict(
@@ -415,9 +432,7 @@ def generar(fecha: date, repo: Path, viajeros_csv: Path, salida: Path, cfg: dict
                                                "capacidad_total", "occupancy_status"]].to_dict("records"),
         punta_por_linea=vivos.groupby("linea").ocupacion_pct.max().to_dict(),
     )
-    with open(salida / f"informe_{d}.json", "w", encoding="utf-8") as f:
-        json.dump(informe, f, ensure_ascii=False, indent=2, default=str)
-    return informe
+    return df, dc, informe
 
 
 def rango_fechas(txt: str) -> list[date]:

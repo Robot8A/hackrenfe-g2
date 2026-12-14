@@ -14,6 +14,9 @@ cualquier consumidor GTFS-RT puede cruzarlos con los oficiales sin código a med
                                   schedule_relationship = NO_DATA: estos feeds no dan horas;
                                   los retrasos REALES siguen viniendo del feed de Renfe.
 
+Hoy, la ocupación se recalcula cada 30 s con el GTFS-RT EN VIVO de Renfe (api/vivo.py): las
+cancelaciones y retrasos reales mueven a los viajeros entre trenes. Otros días, ficheros.
+
 Parámetros comunes: `t` (hora local de Madrid, ISO, p. ej. 2026-12-11T16:00) para reproducir
 un día pasado en la demo (por defecto, ahora), y `formato=json` para depurar.
 
@@ -60,8 +63,16 @@ def _min(hhmm: str) -> int:
     return int(h) * 60 + int(m)
 
 
-@lru_cache(maxsize=12)
 def _viajes(fecha: str) -> dict[str, pd.DataFrame]:
+    return _viajes_v(fecha, _a().vivo.version(fecha))
+
+
+def _coches(fecha: str) -> dict[tuple[str, int], pd.DataFrame]:
+    return _coches_v(fecha, _a().vivo.version(fecha))
+
+
+@lru_cache(maxsize=12)
+def _viajes_v(fecha: str, version: int) -> dict[str, pd.DataFrame]:
     """Viajes del día, ordenados por parada, con minutos desde medianoche (pueden pasar de 1440)."""
     try:
         d = _a().tren(fecha)
@@ -73,7 +84,7 @@ def _viajes(fecha: str) -> dict[str, pd.DataFrame]:
 
 
 @lru_cache(maxsize=12)
-def _coches(fecha: str) -> dict[tuple[str, int], pd.DataFrame]:
+def _coches_v(fecha: str, version: int) -> dict[tuple[str, int], pd.DataFrame]:
     c = _a().coche(fecha)
     return {} if c.empty else {k: g.sort_values("coche") for k, g in c.groupby(["trip_id", "stop_sequence"])}
 

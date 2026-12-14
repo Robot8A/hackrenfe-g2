@@ -101,6 +101,16 @@ uvicorn api.app:app --port 8000        # documentación interactiva en http://lo
 - Los niveles se devuelven con el enum GTFS-RT `occupancy_status` y con `nivel` 1–3 al estilo SBB.
 - Datos disponibles: del 6 al 14 de diciembre con incidencias reales capturadas, y del 15 de diciembre al 12 de enero solo con el horario (`retrasos_y_cancelaciones = SIN DATO`).
 
+### Ocupación de hoy, recalculada en vivo
+
+`api/vivo.py` descarga cada 30 s los feeds oficiales de Renfe (`trip_updates.pb` y `alerts.pb`, los mismos que lee MOTIS) y vuelve a calcular la ocupación de hoy con `generar_ocupacion.calcular()`. Tarda unos 2 s.
+- **Qué entra en el cálculo:** las cancelaciones capturadas hoy más las que publica ahora el feed, el último retraso de cada tren y los avisos de ascensor.
+- **Efecto:** cuando Renfe cancela o retrasa un tren, sus viajeros pasan a los trenes siguientes en menos de un minuto, y todos los endpoints lo reflejan.
+- **Etiquetas:** la ocupación sigue siendo **ESTIMADA**; lo REAL y en vivo son las incidencias (`etiqueta_incidencia = "REAL (GTFS-RT en vivo)"`).
+- **Estado:** `GET /v1/vivo` muestra el último recálculo, la hora del feed, los cancelados y el último error, si lo hay. Si el feed falla, se sigue sirviendo el último cálculo bueno o, si no hay ninguno, los ficheros.
+- **Configuración:** `OCUPACION_VIVO=0` lo desactiva y `OCUPACION_VIVO_INTERVALO` cambia el intervalo en segundos. Necesita el snapshot GTFS de hoy en `G2_DATA/repo-g2` (la rama `gtfs-rt-aggregator`).
+- **Otros días:** se sirven desde los ficheros de `ocupacion-datos`.
+
 ### Feeds GTFS-Realtime de ocupación (estándar)
 
 La API publica la ocupación como **GTFS-RT estándar**, con los mismos `trip_id`, `route_id`, `stop_id` y `start_date` que el GTFS y el GTFS-RT de Renfe. Así se cruza con los feeds oficiales de `gtfsrt.renfe.com` sin código a medida. Es lo que Renfe podría publicar el día que abra la ocupación de sus Civia.

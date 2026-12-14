@@ -31,6 +31,8 @@ import pandas as pd
 from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import vivo
+
 AQUI = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("OCUPACION_DATA", AQUI.parent.parent / "data" / "ocupacion"))
 MOTIS_URL = os.environ.get("MOTIS_URL", "http://localhost:8080")
@@ -53,8 +55,24 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 
 # ----------------------------------------------------------------------------- datos
-@lru_cache(maxsize=40)
 def tren(fecha: str) -> pd.DataFrame:
+    """Hoy: el cálculo EN VIVO (api/vivo.py) si ya hay uno; el resto de días, los ficheros."""
+    v = vivo.vigente(fecha)
+    return v.tren if v else _tren_disco(fecha)
+
+
+def coche(fecha: str) -> pd.DataFrame:
+    v = vivo.vigente(fecha)
+    return v.coche if v else _coche_disco(fecha)
+
+
+def informe(fecha: str) -> dict:
+    v = vivo.vigente(fecha)
+    return v.informe if v else _informe_disco(fecha)
+
+
+@lru_cache(maxsize=40)
+def _tren_disco(fecha: str) -> pd.DataFrame:
     f = DATA / f"ocupacion_tren_{fecha}.parquet"
     if not f.exists():
         raise HTTPException(404, f"No hay ocupación generada para {fecha}")
@@ -62,13 +80,13 @@ def tren(fecha: str) -> pd.DataFrame:
 
 
 @lru_cache(maxsize=10)
-def coche(fecha: str) -> pd.DataFrame:
+def _coche_disco(fecha: str) -> pd.DataFrame:
     f = DATA / f"ocupacion_coche_{fecha}.parquet"
     return pd.read_parquet(f) if f.exists() else pd.DataFrame()
 
 
 @lru_cache(maxsize=40)
-def informe(fecha: str) -> dict:
+def _informe_disco(fecha: str) -> dict:
     f = DATA / f"informe_{fecha}.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
@@ -397,3 +415,13 @@ def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "20
 from .gtfs_rt import router as gtfs_rt_router  # noqa: E402  (al final: gtfs_rt usa tren/coche/informe)
 
 app.include_router(gtfs_rt_router)
+
+
+# ----------------------------------------------------------------------------- en vivo
+@app.get("/v1/vivo", tags=["GTFS-RT (estándar)"])
+def estado_vivo():
+    """Estado del recálculo de la ocupación de hoy con el GTFS-RT en vivo de Renfe."""
+    return limpio(vivo.resumen())
+
+
+vivo.arrancar()  # hilo de fondo; OCUPACION_VIVO=0 lo desactiva
