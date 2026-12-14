@@ -126,3 +126,36 @@ curl -s 'localhost:8000/gtfs-rt/vehicle_positions.pb?t=2026-12-11T16:10&formato=
 Otros casos reales para probar:
 - `fecha=2026-12-09&hora=08:50`: cancelación por la mañana, con el tren casi vacío.
 - `fecha=2026-12-10&hora=19:50`: retraso de 13 min; la API recomienda seguir en el tren.
+
+
+## Alternativas multimodales ante una incidencia (`alternativas/`)
+
+Este planificador es independiente de MOTIS. Sirve de **plan B en la demo** y para **explicar el algoritmo**.
+
+- **`red.py`** construye la red del corredor Madrid → Aranjuez para un día concreto. Une Renfe Cercanías y Regional (snapshots del agregador), Metro y Metro Ligero, y los autobuses interurbanos y urbanos del CRTM. Son unas 3 000 paradas y 33 000 viajes, con transbordos a pie de hasta 400 m.
+- **`planificador.py`** usa un **Dijkstra dependiente del tiempo**:
+  - los nodos son paradas y las aristas, viajes con horario o tramos a pie;
+  - coste = hora de llegada + penalización por transbordo;
+  - de cada línea solo mira el primer viaje que se puede coger (propiedad FIFO);
+  - la hora nunca retrocede;
+  - cada consulta tarda unos 0,1 s.
+- **Cómo usa las incidencias:** aplica las cancelaciones y los retrasos REALES de Cercanías y, si se pide, un corte de línea SIMULADO.
+- **Opciones que devuelve:** recomendada, sin Cercanías, sin tren, menos transbordos y esperar a Cercanías. Descarta las que tardan más del doble que la mejor o más de 60 min extra, y como mucho admite 3 transbordos.
+- **Perfil `silla`:** camina a 0,8 m/s y evita paradas y vehículos «no accesible». Si ninguna opción tiene la accesibilidad confirmada en todos sus tramos, lo dice.
+- **`analisis.py`** compara los tipos de transporte a lo largo del día: `python -m alternativas.analisis --fecha 2026-12-11`.
+
+**Endpoint:** `GET /v1/alternativas?origen=18000&destino=60200&fecha=2026-12-11&hora=16:00&perfil=estandar&corte=C3,15:30,18:30`. Acepta también identificadores de MOTIS (`renfe-cercanias_18000`). Los tramos de Cercanías Civia llevan la ocupación y el coche accesible.
+
+**Datos:** los feeds del CRTM se leen de `motis/input/<feed>.gtfs.zip`, que escribe `motis/prepare_gtfs.py`; son los mismos que carga MOTIS. Se puede cambiar con `MOTIS_INPUT`, y la disposición antigua `G2_DATA/gtfs/<feed>/gtfs.zip` sigue valiendo. `G2_DATA` (por defecto `data/`) contiene `repo-g2/data/renfe-*/static/` (la rama `gtfs-rt-aggregator`) y `ocupacion/`.
+
+**Resultado (C3 cortada de 15:30 a 18:30, SIMULADO, 11 dic):**
+
+| Opción | Llegada |
+|---|---|
+| Metro L1 → L6 → bus 423 → urbano 4 | 17:29 |
+| Regional directo | 17:31 |
+| Esperar a la C3, la única accesible en todos sus tramos | 19:40 |
+
+**Comparativa del día completo:**
+- Con el servicio normal, la mediana es de 60 min.
+- Con la C3 cortada, sube a 76 min (+16 min de mediana), y ninguna alternativa tiene la accesibilidad confirmada.

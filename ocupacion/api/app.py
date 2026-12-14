@@ -316,15 +316,81 @@ def enriquecer(plan: dict = Body(...)):
 
 @app.get("/v1/plan")
 async def plan(request: Request):
-    """Proxy de MOTIS /api/v5/plan (mismos parámetros) con la ocupación ya añadida."""
+    """Proxy de MOTIS /api/v6/plan (mismos parámetros) con la ocupación ya añadida."""
     async with httpx.AsyncClient(timeout=30) as cli:
         try:
-            r = await cli.get(f"{MOTIS_URL}/api/v5/plan", params=dict(request.query_params))
+            r = await cli.get(f"{MOTIS_URL}/api/v6/plan", params=dict(request.query_params))
         except httpx.HTTPError as e:
             raise HTTPException(502, f"MOTIS no responde en {MOTIS_URL}: {e}. Usa /v1/escenario como plan B.")
     if r.status_code != 200:
         raise HTTPException(r.status_code, r.text[:500])
     return enriquecer_plan(r.json())
+
+
+# ----------------------------------------------------------------------------- alternativas
+# Planificador propio (Dijkstra dependiente del tiempo) sobre Renfe + CRTM, con las incidencias
+# REALES de Cercanías y, si se pide, un corte de línea SIMULADO. Es independiente de MOTIS:
+# sirve de plan B en la demo y para explicar el algoritmo. Ver alternativas/planificador.py.
+import copy as _copy  # noqa: E402
+
+from alternativas import planificador as _plan  # noqa: E402
+from alternativas.red import construir as _construir  # noqa: E402
+
+
+@lru_cache(maxsize=4)
+def _red(fecha: str):
+    return _construir(fecha)
+
+
+def _gid(x: str) -> str:
+    """Acepta 'renfe:18000', '18000' o el formato de MOTIS 'renfe-cercanias_18000'."""
+    if ":" in x:
+        return x
+    return f"renfe:{sin_tag(x)}"
+
+
+@app.get("/v1/alternativas")
+def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "2026-12-11",
+                 hora: str = "16:00", perfil: str = Query("estandar", pattern="^(estandar|silla)$"),
+                 corte: str | None = Query(None, description="SIMULADO: LINEA,HH:MM,HH:MM, p. ej. C3,15:30,18:30")):
+    """Alternativas multimodales ante una incidencia (Cercanías, regional, Metro y autobuses del CRTM).
+
+    Devuelve hasta 5 opciones según distintos criterios (recomendada, sin Cercanías, sin tren,
+    menos transbordos y esperar a Cercanías), con su motivo, su accesibilidad tramo a tramo y,
+    en los tramos de Cercanías Civia, la ocupación estimada y el coche accesible.
+    """
+    try:
+        red = _red(fecha)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    inc = _copy.deepcopy(_plan.incidencias_reales(fecha))
+    corte_info = None
+    if corte:
+        try:
+            linea, desde, hasta = corte.split(",")
+        except ValueError:
+            raise HTTPException(422, "corte debe ser LINEA,HH:MM,HH:MM")
+        n = _plan.aplicar_corte(red, inc, linea.strip(), desde.strip(), hasta.strip())
+        corte_info = dict(linea=linea, desde=desde, hasta=hasta, viajes_cancelados=n, etiqueta="SIMULADO")
+    try:
+        ops = _plan.alternativas(red, _gid(origen), _gid(destino), hora, inc, perfil)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    for op in ops:
+        for t in op["tramos"]:
+            if t["modo"] == "cercanias":
+                try:
+                    r = resumen_viaje(fecha, t["trip_id"], t["desde_id"].split(":", 1)[1], t["hasta_id"].split(":", 1)[1])
+                    t["ocupacion"] = r["ocupacion"]
+                except HTTPException:
+                    t["ocupacion"] = {"disponible": False}
+    return limpio(dict(
+        origen=origen, destino=destino, fecha=fecha, hora=hora, perfil=perfil,
+        incidencias="REAL (cancelaciones y retrasos de Cercanías del GTFS-RT capturado)",
+        corte=corte_info, aviso_accesibilidad=_plan.aviso_perfil(ops, perfil), opciones=ops,
+        algoritmo="Dijkstra dependiente del tiempo sobre paradas (viajes con horario + transbordos a pie ≤ 400 m)",
+        fuente=_plan.FUENTE,
+    ))
 
 
 # ----------------------------------------------------------------------------- GTFS-RT estándar

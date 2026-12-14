@@ -4,9 +4,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY api/ api/
+COPY alternativas/ alternativas/
 COPY generar_ocupacion.py ./
 COPY config/ config/
 COPY fuentes/ fuentes/
-ENV OCUPACION_DATA=/data/ocupacion MOTIS_URL=http://motis:8080
+ENV G2_DATA=/data OCUPACION_DATA=/data/ocupacion RED_CACHE=/tmp/red MOTIS_URL=http://motis:8080
 EXPOSE 8000
 CMD ["uvicorn", "api.app:app", "--host", "0.0.0.0", "--port", "8000"]

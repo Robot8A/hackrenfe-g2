@@ -63,13 +63,20 @@ services:
     command: ["python", "generar_ocupacion.py", "--repo", "/repo", "--salida", "/data/ocupacion",
               "--fechas", "${OCUPACION_FECHAS:-2026-12-06:2027-01-12}"]
 
+  # API de ocupación del Grupo 2: ocupación estimada de los Civia, coche accesible, mensajes
+  # claros, feeds GTFS-RT de ocupación y /v1/alternativas (planificador propio, plan B).
+  # /v1/plan enriquece MOTIS: GET http://localhost:8000/v1/plan?fromPlace=…&toPlace=…
   ocupacion:
     build: ../ocupacion
     image: g2-ocupacion
     user: "${UID:-1000}:${GID:-1000}"
-    volumes: ["../data/ocupacion:/data/ocupacion:ro"]
     environment:
       MOTIS_URL: http://motis:8080          # /v1/plan proxies MOTIS and adds occupancy
+      MOTIS_INPUT: /motis-input             # CRTM feeds for /v1/alternativas
+    # G2_DATA: carpeta con ocupacion/ y repo-g2/ (worktree de gtfs-rt-aggregator)
+    volumes:
+      - "${G2_DATA:-../data}:/data:ro"
+      - "./input:/motis-input:ro"           # the cleaned feeds written by `prepare`
     ports: ["8000:8000"]
     depends_on: [motis]
     restart: unless-stopped

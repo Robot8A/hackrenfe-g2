@@ -1,0 +1,14 @@
+# Override para Docker Desktop en Windows. MOTIS usa ficheros mapeados en memoria y la carpeta
+# compartida con Windows no permite redimensionarlos («unable to import: resize error»), así que
+# los datos importados se guardan en un volumen de Docker en vez de en ./data.
+#   docker compose -f docker-compose.yml -f docker-compose.windows.yml run --rm import
+#   docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d motis ocupacion
+services:
+  import:
+    user: "0:0"            # el volumen de Docker pertenece a root
+    volumes: [".:/work", "motis-data:/work/data"]
+  motis:
+    user: "0:0"
+    volumes: !override ["motis-data:/work/data"]
+volumes:
+  motis-data:
