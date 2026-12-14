@@ -34,6 +34,13 @@ const env = import.meta.env;
 export const API_URL: string | undefined =
   (env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") || undefined;
 
+/**
+ * API estática: VITE_API_URL relativa (p. ej. «/demo-api»). Las respuestas del escenario C3 van
+ * como archivos en public/demo-api y el mapa en vivo lo sirve la ruta de servidor /api/vivo de la
+ * propia app. Así la app se despliega sola (Vercel, Lovable) sin el backend Python.
+ */
+export const API_ESTATICA = Boolean(API_URL?.startsWith("/"));
+
 export const DEMO = {
   fecha: (env["VITE_DEMO_FECHA"] as string | undefined) ?? "2026-12-11",
   hora: (env["VITE_DEMO_HORA"] as string | undefined) ?? "16:10",

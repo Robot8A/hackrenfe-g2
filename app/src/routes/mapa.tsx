@@ -12,7 +12,7 @@ import {
   type TrenMapa,
 } from "@/components/MapaVivo";
 import { BarraTitulo, ChipRetraso, Nuevo } from "@/components/Oficial";
-import { API_URL } from "@/lib/backend";
+import { API_ESTATICA, API_URL } from "@/lib/backend";
 import { useDatos } from "@/lib/datos-context";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +45,9 @@ export const Route = createFileRoute("/mapa")({
 });
 
 async function pedir<T>(ruta: string, signal: AbortSignal): Promise<T> {
-  const r = await fetch(`${API_URL}${ruta}`, { signal });
+  // En la app desplegada sola, el mapa en vivo lo sirve su propia ruta de servidor.
+  const url = API_ESTATICA && ruta === "/v1/mapa" ? "/api/vivo" : `${API_URL}${ruta}`;
+  const r = await fetch(url, { signal });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return (await r.json()) as T;
 }

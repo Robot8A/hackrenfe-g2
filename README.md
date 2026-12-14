@@ -46,3 +46,13 @@ Sin la API (o sin el paquete de datos), la app arranca igual con datos simulados
 
 Cada dato lleva su etiqueta: **REAL** (feeds de Renfe), **ESTIMADO** (cálculo nuestro) o
 **SIMULADO** (demo).
+
+## Publicarla en internet (Vercel o Lovable), sin backend
+
+La app se puede desplegar sola: en producción (`app/.env.production`) lee las respuestas del
+escenario C3 de `app/public/demo-api/` (copia de la API del 11 dic) y el mapa en vivo lo sirve su
+propia ruta de servidor `/api/vivo`, que consulta el GTFS-RT de Renfe.
+
+- **Vercel**: *Add New → Project*, importa este repositorio, rama `app-cercanias`,
+  **Root Directory = `app`**. `app/vercel.json` ya fija el comando de compilación. Deploy.
+- **Lovable**: el contenido de `app/` funciona tal cual (compila para Cloudflare por defecto).

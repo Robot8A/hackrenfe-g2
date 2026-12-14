@@ -15,6 +15,7 @@ import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as ViajeRouteImport } from './routes/viaje'
 import { Route as AlternativasIndexRouteImport } from './routes/alternativas.index'
 import { Route as AlternativasIdRouteImport } from './routes/alternativas.$id'
+import { Route as ApiVivoRouteImport } from './routes/api/vivo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const AlternativasIdRoute = AlternativasIdRouteImport.update({
   path: '/alternativas/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVivoRoute = ApiVivoRouteImport.update({
+  id: '/api/vivo',
+  path: '/api/vivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/mapa': typeof MapaRoute
   '/viaje': typeof ViajeRoute
   '/alternativas/$id': typeof AlternativasIdRoute
+  '/api/vivo': typeof ApiVivoRoute
   '/alternativas/': typeof AlternativasIndexRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/mapa': typeof MapaRoute
   '/viaje': typeof ViajeRoute
   '/alternativas/$id': typeof AlternativasIdRoute
+  '/api/vivo': typeof ApiVivoRoute
   '/alternativas': typeof AlternativasIndexRoute
 }
 export interface FileRoutesById {
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/mapa': typeof MapaRoute
   '/viaje': typeof ViajeRoute
   '/alternativas/$id': typeof AlternativasIdRoute
+  '/api/vivo': typeof ApiVivoRoute
   '/alternativas/': typeof AlternativasIndexRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/viaje'
     | '/alternativas/$id'
+    | '/api/vivo'
     | '/alternativas/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/viaje'
     | '/alternativas/$id'
+    | '/api/vivo'
     | '/alternativas'
   id:
     | '__root__'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/viaje'
     | '/alternativas/$id'
+    | '/api/vivo'
     | '/alternativas/'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +117,7 @@ export interface RootRouteChildren {
   MapaRoute: typeof MapaRoute
   ViajeRoute: typeof ViajeRoute
   AlternativasIdRoute: typeof AlternativasIdRoute
+  ApiVivoRoute: typeof ApiVivoRoute
   AlternativasIndexRoute: typeof AlternativasIndexRoute
 }
 
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlternativasIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/vivo': {
+      id: '/api/vivo'
+      path: '/api/vivo'
+      fullPath: '/api/vivo'
+      preLoaderRoute: typeof ApiVivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -161,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapaRoute: MapaRoute,
   ViajeRoute: ViajeRoute,
   AlternativasIdRoute: AlternativasIdRoute,
+  ApiVivoRoute: ApiVivoRoute,
   AlternativasIndexRoute: AlternativasIndexRoute,
 }
 export const routeTree = rootRouteImport
