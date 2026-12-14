@@ -1,0 +1,7 @@
+# downloaded inputs and MOTIS preprocessed data (regenerate with prepare + import)
+input/
+data/
+# generated from config.base.yml by prepare_gtfs.py
+config.yml
+# secrets (NAP_API_KEY)
+.env

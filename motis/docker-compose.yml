@@ -1,0 +1,47 @@
+# MOTIS routing backend for Renfe GTFS + GTFS-RT.
+#
+#   cp .env.example .env              # once: add your NAP API key
+#   docker compose run --rm prepare   # Renfe + NAP GTFS (cleaned), Madrid OSM, config.yml
+#   docker compose run --rm import    # preprocess into ./data (re-run after each prepare)
+#   docker compose up -d motis        # serve API + UI on http://localhost:8080
+#
+# The official image runs as a non-root "motis" user; we run as your host user
+# instead so the containers can write to the bind-mounted folders.
+
+x-motis-image: &motis-image ghcr.io/motis-project/motis:2.11.4
+
+services:
+  prepare:
+    image: python:3.12-alpine
+    profiles: [tools]
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /work
+    volumes: [".:/work"]
+    environment:                            # read from ./.env (see .env.example)
+      NAP_API_KEY: ${NAP_API_KEY:-}
+      NAP_COMUNIDADES: ${NAP_COMUNIDADES:-}
+      NAP_EXCLUDE: ${NAP_EXCLUDE:-}
+    command: ["python", "-I", "prepare_gtfs.py", "input"]
+
+  import:
+    image: *motis-image
+    profiles: [tools]
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /work
+    volumes: [".:/work"]
+    command: ["/motis", "import", "-c", "config.yml", "-d", "data"]
+
+  motis:
+    image: *motis-image
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /work
+    volumes: ["./data:/work/data"]          # the server only needs the imported data
+    command: ["/motis", "server", "-d", "data"]
+    ports: ["8080:8080"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
