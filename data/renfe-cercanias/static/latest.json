@@ -1,21 +1,21 @@
 {
-  "version": "2026-12-13_04-07-14Z",
-  "fetched_at": "2026-12-13T05:07:14.138902+01:00",
+  "version": "2026-12-14_04-07-14Z",
+  "fetched_at": "2026-12-14T05:07:14.081831+01:00",
   "url": "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
-  "etag": "\"6b1e0ca1-eff9db\"",
-  "last_modified": "Sun, 13 Dec 2026 03:10:25 GMT",
+  "etag": "\"6b1f5dda-f1b0d0\"",
+  "last_modified": "Mon, 14 Dec 2026 03:09:14 GMT",
   "files": {
     "agency.txt": {
       "crc": 3793860501,
       "size": 302
     },
     "calendar.txt": {
-      "crc": 1909922473,
+      "crc": 2152878662,
       "size": 68101
     },
     "routes.txt": {
-      "crc": 965425985,
-      "size": 43440
+      "crc": 3491896741,
+      "size": 42836
     },
     "shapes.txt": {
       "crc": 989378089,
@@ -26,40 +26,41 @@
       "size": 174587
     },
     "stop_times.txt": {
-      "crc": 670860788,
-      "size": 275101615
+      "crc": 1011049162,
+      "size": 277056008
     },
     "transfers.txt": {
       "crc": 127902507,
       "size": 3020
     },
     "trips.txt": {
-      "crc": 4019595852,
-      "size": 20078168
+      "crc": 4063631888,
+      "size": 20199723
     }
   },
   "tables": {
-    "agency": "renfe-cercanias/static/2026-12-13_04-07-14Z/agency.parquet",
-    "stops": "renfe-cercanias/static/2026-12-13_04-07-14Z/stops.parquet",
-    "routes": "renfe-cercanias/static/2026-12-13_04-07-14Z/routes.parquet",
-    "trips": "renfe-cercanias/static/2026-12-13_04-07-14Z/trips.parquet",
-    "stop_times": "renfe-cercanias/static/2026-12-13_04-07-14Z/stop_times.parquet",
-    "calendar": "renfe-cercanias/static/2026-12-13_04-07-14Z/calendar.parquet",
-    "shapes": "renfe-cercanias/static/2026-12-13_04-07-14Z/shapes.parquet",
-    "transfers": "renfe-cercanias/static/2026-12-13_04-07-14Z/transfers.parquet"
+    "agency": "renfe-cercanias/static/2026-12-14_04-07-14Z/agency.parquet",
+    "stops": "renfe-cercanias/static/2026-12-14_04-07-14Z/stops.parquet",
+    "routes": "renfe-cercanias/static/2026-12-14_04-07-14Z/routes.parquet",
+    "trips": "renfe-cercanias/static/2026-12-14_04-07-14Z/trips.parquet",
+    "stop_times": "renfe-cercanias/static/2026-12-14_04-07-14Z/stop_times.parquet",
+    "calendar": "renfe-cercanias/static/2026-12-14_04-07-14Z/calendar.parquet",
+    "shapes": "renfe-cercanias/static/2026-12-14_04-07-14Z/shapes.parquet",
+    "transfers": "renfe-cercanias/static/2026-12-14_04-07-14Z/transfers.parquet"
   },
   "table_digests": {
     "agency": "f0ce3191dc00d1a2e464823558268fbc2e70c16445c67d6bce16b433e4d50778",
     "stops": "7385ecf4e81399e1de94585494cd1bcd573e7428f65c128a78328cb1886f7a29",
-    "routes": "9fb53049ad54c9360ca637bf41b7a1741f544e6ee59c458d4144fdb989502d88",
-    "trips": "6f745679fe653355f5bd4d1c2e922a803146e15c201b1863635d857d51ce1d2c",
-    "stop_times": "3d5ccbe4daa452c3f913567088f7f5abc0a61a67874b2b16469ecd401660ccd3",
-    "calendar": "ec496ccaf2cb869b4ed7e912306732d41b10b79b077c207ac5560b9e52ba712b",
+    "routes": "638bc0dfbbe584a5479600e23e7313b1953452a153391d906f517f43eca85c6c",
+    "trips": "779cfd5d25d0a4b5457802d601b1360e618f672891543aef16b7f8a2e3669458",
+    "stop_times": "f2a6411ee0e7c1e52bd4d661c7d446a85f035040d55cc1821f4b16fb714a0260",
+    "calendar": "c003a10c3536edc92a3aead391fc3192c0b8fdc27cb577c8a27d164d592b4e65",
     "shapes": "a7aac9c0406da593f5b3868d9732b770c6879251f7abeb010d44cbb53bf4a044",
     "transfers": "1b7099f0957c25facfae5d713c34cce4e0412806062cb0b0d314464452b9d369"
   },
   "route_types": [],
   "previous_files": [
+    "5e09347c8aa83d3e",
     "37299cc361082a07",
     "6d7c370e352f0e9c",
     "3393d84beace6eda",
@@ -73,5 +74,5 @@
     "b2f428c2239b097c",
     "a9d453eec3b769cd"
   ],
-  "newest_last_modified": "Sun, 13 Dec 2026 03:10:25 GMT"
+  "newest_last_modified": "Mon, 14 Dec 2026 03:09:14 GMT"
 }

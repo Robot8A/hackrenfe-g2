@@ -1,0 +1,63 @@
+{
+  "services": [
+    "VehiclePosition"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "00": {
+      "ok": 180,
+      "changed": 103,
+      "failed": 0
+    },
+    "01": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    },
+    "02": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    },
+    "03": {
+      "ok": 180,
+      "changed": 0,
+      "failed": 0
+    },
+    "04": {
+      "ok": 179,
+      "changed": 6,
+      "failed": 0
+    },
+    "05": {
+      "ok": 179,
+      "changed": 158,
+      "failed": 0
+    },
+    "06": {
+      "ok": 180,
+      "changed": 180,
+      "failed": 0
+    },
+    "07": {
+      "ok": 179,
+      "changed": 178,
+      "failed": 0
+    },
+    "08": {
+      "ok": 179,
+      "changed": 176,
+      "failed": 0
+    },
+    "09": {
+      "ok": 180,
+      "changed": 180,
+      "failed": 0
+    },
+    "10": {
+      "ok": 70,
+      "changed": 68,
+      "failed": 0
+    }
+  }
+}

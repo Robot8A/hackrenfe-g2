@@ -1,0 +1,63 @@
+{
+  "services": [
+    "TripUpdate"
+  ],
+  "timezone": "Europe/Madrid",
+  "hours": {
+    "00": {
+      "ok": 179,
+      "changed": 37,
+      "failed": 0
+    },
+    "01": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    },
+    "02": {
+      "ok": 180,
+      "changed": 1,
+      "failed": 0
+    },
+    "03": {
+      "ok": 179,
+      "changed": 0,
+      "failed": 0
+    },
+    "04": {
+      "ok": 179,
+      "changed": 5,
+      "failed": 0
+    },
+    "05": {
+      "ok": 180,
+      "changed": 81,
+      "failed": 0
+    },
+    "06": {
+      "ok": 179,
+      "changed": 168,
+      "failed": 0
+    },
+    "07": {
+      "ok": 179,
+      "changed": 179,
+      "failed": 0
+    },
+    "08": {
+      "ok": 180,
+      "changed": 179,
+      "failed": 0
+    },
+    "09": {
+      "ok": 179,
+      "changed": 177,
+      "failed": 0
+    },
+    "10": {
+      "ok": 70,
+      "changed": 69,
+      "failed": 0
+    }
+  }
+}
