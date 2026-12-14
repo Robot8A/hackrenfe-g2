@@ -28,7 +28,7 @@
 
    Si la API no responde, la app usa los datos simulados de antes y lo dice en la franja superior.
 
-## Integración con el backend final (rama motis-backend)
+## Integración con el backend final (carpeta motis/)
 
 - **¿Esperar o cambiar?** Encima de las alternativas, la frase con cifras que calcula el planificador
   (`decision` de `/v1/alternativas`). Ejemplo: «Te compensa esperar al Cercanías: llegarás a las 17:14».

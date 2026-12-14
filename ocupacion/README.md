@@ -79,7 +79,7 @@ Origen de los datos: Renfe Operadora (CC-BY-4.0).
 
 ## API de ocupación (para acoplar al MOTIS del equipo)
 
-`api/app.py` (FastAPI). Sirve la ocupación generada y **enriquece las rutas de MOTIS** (rama `motis-backend`). MOTIS calcula la ruta con retrasos y avisos reales, y esta API añade la ocupación de los Civia, el coche accesible y el mensaje en lenguaje claro.
+`api/app.py` (FastAPI). Sirve la ocupación generada y **enriquece las rutas de MOTIS** (carpeta `motis/`). MOTIS calcula la ruta con retrasos y avisos reales, y esta API añade la ocupación de los Civia, el coche accesible y el mensaje en lenguaje claro.
 
 ```bash
 pip install -r requirements.txt

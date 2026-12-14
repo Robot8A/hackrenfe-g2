@@ -61,4 +61,4 @@ laborables típicos. Así un salto de metodología no se confunde con un cambio 
 - **MITMA, estudio de movilidad con big data:** https://movilidad-opendata.mitma.es (`estudios_basicos/por-municipios/viajes`). Licencia de datos abiertos del MITMA.
 - **CRTM, Informe anual 2024:** https://www.crtm.es/media/1qwej5kz/crtm-memoria2024-def.pdf
 - **Renfe Operadora:** GTFS de Cercanías y viajeros por estación y franja de 2018 (data.renfe.com, CC-BY-4.0).
-- **Dataset de Pablo** (`modelos-y-datos`): tasas de bicicletas, sillas de ruedas y carritos, y el detalle de sentados y de pie por coche.
+- **Dataset de Pablo** (antigua rama `modelos-y-datos`): tasas de bicicletas, sillas de ruedas y carritos, y el detalle de sentados y de pie por coche.
