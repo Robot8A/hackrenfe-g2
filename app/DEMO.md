@@ -1,0 +1,86 @@
+# App conectada al backend · guía para el vídeo
+
+## Qué ha cambiado
+
+1. **La app se presenta como una mejora de la app oficial de Cercanías, no como otra app.**
+   Las pantallas siguen el patrón de las capturas de la app actual:
+   - fondo gris claro, tarjetas blancas con borde;
+   - botón circular de volver y título centrado;
+   - barra inferior flotante con *Viajar · En Vivo · Billetes · Perfil · Ayuda*.
+
+   Lo que aporta el Grupo 2 lleva la etiqueta morada **NUEVO**.
+
+   | Pantalla oficial | Lo que añadimos |
+   |---|---|
+   | Viajar → *Trayectos recomendados* | Chip de ocupación estimada en cada tren |
+   | *En Vivo* (ficha del tren) | Ocupación por coche, coche con más espacio y zona accesible |
+   | En Vivo → *Hay avisos en la línea* | Una frase con lo que significa para ti y la nueva hora de llegada |
+   | *Avisos* (Líneas / Accesibilidad / Estaciones) | El bloque *Qué significa para ti* y el botón *Ver alternativas* |
+   | *Trayectos alternativos* → *Detalle de trayecto* | Alternativas reales (Renfe + autobuses CRTM), el porqué de cada una y su accesibilidad tramo a tramo. El botón es *Iniciar trayecto*, como en la app oficial |
+
+   *Billetes*, *Perfil* y *Ayuda* aparecen atenuados: no forman parte de la demo.
+
+2. **Los datos vienen de la API del Grupo 2 (puerto 8000).** Endpoints usados:
+   - `/v1/escenario`: el tren;
+   - `/v1/salidas`: la lista de trenes;
+   - `/v1/ocupacion/viaje`: los coches en Pinto;
+   - `/v1/alternativas`: el planificador multimodal.
+
+   Si la API no responde, la app usa los datos simulados de antes y lo dice en la franja superior.
+
+## Qué es real y qué no (se ve en la franja negra superior)
+
+| Dato | Etiqueta |
+|---|---|
+| Horarios, paradas, accesibilidad de estaciones y trenes | REAL (GTFS de Renfe y CRTM) |
+| Tren cancelado de las 16:02 del 11 dic en la lista | REAL (GTFS-RT capturado) |
+| Ocupación por tren y por coche | ESTIMADA por el Grupo 2 (Renfe no la publica) |
+| Tren detenido 15 min en Pinto | SIMULADO (botón *Simular incidencia*) |
+| Conexiones en Aranjuez | Ejemplo |
+
+## Cómo arrancarlo
+
+1. Backend. Hay que reconstruir el contenedor de ocupación: el que está corriendo es anterior a `/v1/alternativas`.
+   ```bash
+   cd motis && docker compose up -d --build ocupacion
+   curl localhost:8000/v1/alternativas?origen=60103\&destino=60200\&fecha=2026-12-11\&hora=16:37 | head -c 200
+   ```
+2. Front (esta carpeta, `app/`):
+   ```bash
+   cd app
+   cp .env.example .env.local # VITE_API_URL=http://localhost:8000
+   npm install && npm run dev # o bun install && bun dev
+   ```
+   Para llevarlo al proyecto de Lovable: `git diff HEAD~1 -- app/` en esta rama da el parche sobre el código original.
+3. Grabación: navegador en modo móvil (390×844).
+
+Sin `VITE_API_URL`, la app sigue funcionando sin red con los datos simulados. Así se mantiene la regla de AGENTS.md: la demo en directo no depende de la red.
+
+## Guion del vídeo (≈ 1 min 30 s)
+
+1. **Viajar.** Atocha → Aranjuez, 11 dic.
+   - Primer tren: el de las 16:02, cancelado de verdad ese día.
+   - Cada tren lleva su ocupación estimada, por ejemplo *Solo hay sitio de pie* o *Pocos asientos libres*.
+   - Pulsar el de las 16:14 (*Tu tren*).
+2. **En Vivo → Ocupación.** Tres coches del Civia 463, tú en el 2. Se lee *Hay más espacio en el coche 3* y *La zona accesible está en el coche 2*.
+3. **Recorrido.** Mapa y termómetro de línea con el tren antes de Pinto.
+4. Pulsar **Simular incidencia** en la franja superior.
+   - Aparece el *+ 15 min* de la app oficial.
+   - Aparece *Hay avisos en la línea*, y debajo, como NUEVO: *Tu tren está detenido en Pinto. Llegarás hacia las 17:14*.
+   - El termómetro muestra 16:37 tachada, 16:52 y el icono del tren en Pinto.
+5. **Avisos.** El aviso tal como lo publica hoy la app y, debajo, *Qué significa para ti*. Pulsar *Ver alternativas*.
+6. **Trayectos alternativos.** Las calcula el planificador sobre los horarios reales:
+   - **Recomendada:** continuar en este tren, llegada a las 17:14 sin transbordos.
+   - El siguiente C3 sale de Pinto a las 17:51 y llega a las 18:13.
+   - Los autobuses CRTM (1A → 427 → 423 → 1) llegan a las 18:31, con tramos no accesibles.
+
+   El mensaje: con datos reales, a veces lo mejor es quedarse, y la app lo explica.
+7. **Detalle de trayecto** de la recomendada → *Iniciar trayecto*.
+
+Para cambiar de escenario (otro día, otra hora u otra parada) se usan las variables `VITE_DEMO_*` de `.env.example`.
+
+## Comprobado
+
+- `tsc` sin errores; los 9 tests pasan.
+- El recorrido completo se ha hecho en un Chromium sin interfaz contra la API real, sin errores en consola.
+- El parche se aplica limpio sobre el zip `hackaton-renfe.zip`.

@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/AppShell";
+import { DatosProvider } from "../lib/datos-context";
 import { DemoProvider } from "../lib/demo-context";
 
 function NotFoundComponent() {
@@ -84,10 +85,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Renfe · Un viaje por delante" },
-      { name: "description", content: "Prototipo de demostración para Cercanías: ocupación por coche, incidencias y alternativas accesibles. Datos simulados." },
+      {
+        name: "description",
+        content:
+          "Prototipo de demostración para Cercanías: ocupación por coche, incidencias y alternativas accesibles. Datos simulados.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Renfe · Un viaje por delante" },
-      { property: "og:description", content: "Prototipo de demostración para Cercanías: ocupación por coche, incidencias y alternativas accesibles. Datos simulados." },
+      {
+        property: "og:description",
+        content:
+          "Prototipo de demostración para Cercanías: ocupación por coche, incidencias y alternativas accesibles. Datos simulados.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -132,11 +141,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <DemoProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-      </DemoProvider>
+      <DatosProvider>
+        <DemoProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </DemoProvider>
+      </DatosProvider>
     </QueryClientProvider>
   );
 }

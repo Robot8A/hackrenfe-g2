@@ -2,7 +2,7 @@ import { Accessibility, Bike, User } from "lucide-react";
 
 import {
   NIVEL_LABEL,
-  nivelOcupacion,
+  nivelCoche,
   SERVICIO_LABEL,
   type Coche,
   type NivelOcupacion,
@@ -58,9 +58,14 @@ export function TrainOccupancy({ coches, cocheUsuario, seleccionado, onSeleccion
   const servicios = [...new Set(coches.flatMap((c) => c.servicios))];
   return (
     <div>
-      <div role="group" aria-label="Formación del tren y ocupación por coche" className="grid grid-cols-5 gap-0.5">
+      <div
+        role="group"
+        aria-label="Formación del tren y ocupación por coche"
+        className="grid gap-0.5"
+        style={{ gridTemplateColumns: `repeat(${coches.length}, minmax(0, 1fr))` }}
+      >
         {coches.map((coche, i) => {
-          const nivel = nivelOcupacion(coche.ocupacion);
+          const nivel = nivelCoche(coche);
           const esUsuario = coche.numero === cocheUsuario;
           const activo = coche.numero === seleccionado;
           const etiquetaServicios = coche.servicios.map((s) => SERVICIO_LABEL[s]).join(", ");
@@ -69,7 +74,7 @@ export function TrainOccupancy({ coches, cocheUsuario, seleccionado, onSeleccion
               key={coche.numero}
               type="button"
               aria-pressed={activo}
-              aria-label={`Coche ${coche.numero}: ocupación ${NIVEL_LABEL[nivel].toLowerCase()}, ${coche.ocupacion}%${etiquetaServicios ? `. ${etiquetaServicios}` : ""}${esUsuario ? ". Estás aquí" : ""}`}
+              aria-label={`Coche ${coche.numero}: ocupación ${NIVEL_LABEL[nivel].toLowerCase()}${etiquetaServicios ? `. ${etiquetaServicios}` : ""}${esUsuario ? ". Estás aquí" : ""}`}
               onClick={() => onSeleccionar(coche.numero)}
               className="group relative flex flex-col pt-6 focus-visible:outline-hidden"
             >
@@ -82,8 +87,16 @@ export function TrainOccupancy({ coches, cocheUsuario, seleccionado, onSeleccion
                 className={cn(
                   "relative flex h-16 flex-col items-center justify-center gap-1.5 border-2 transition-shadow group-focus-visible:ring-3 group-focus-visible:ring-ring/40",
                   TINT[nivel],
-                  i === 0 ? "rounded-l-[1.5rem] rounded-r-md" : i === coches.length - 1 ? "rounded-l-md rounded-r-[1.5rem]" : "rounded-md",
-                  activo ? "border-primary ring-3 ring-primary/25" : esUsuario ? "border-primary" : "border-foreground/35",
+                  i === 0
+                    ? "rounded-l-[1.5rem] rounded-r-md"
+                    : i === coches.length - 1
+                      ? "rounded-l-md rounded-r-[1.5rem]"
+                      : "rounded-md",
+                  activo
+                    ? "border-primary ring-3 ring-primary/25"
+                    : esUsuario
+                      ? "border-primary"
+                      : "border-foreground/35",
                 )}
               >
                 <span className="text-base leading-none font-bold">{coche.numero}</span>
@@ -93,7 +106,9 @@ export function TrainOccupancy({ coches, cocheUsuario, seleccionado, onSeleccion
                 <span className="h-1 w-2.5 rounded-b-full bg-foreground/45" />
                 <span className="h-1 w-2.5 rounded-b-full bg-foreground/45" />
               </span>
-              <span className="mt-1 text-center text-sm leading-tight font-semibold tabular-nums">{coche.ocupacion}%</span>
+              <span className="mt-1 text-center text-sm leading-tight font-semibold">
+                {NIVEL_LABEL[nivel]}
+              </span>
               <span className="mt-0.5 flex h-4 items-center justify-center gap-1">
                 {coche.servicios.map((s) => (
                   <ServicioIcon key={s} servicio={s} className="size-4" />

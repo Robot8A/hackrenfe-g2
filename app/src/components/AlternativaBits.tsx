@@ -13,19 +13,20 @@ import {
   TramFront,
 } from "lucide-react";
 
+import { useDatos } from "@/lib/datos-context";
 import { useDemo } from "@/lib/demo-context";
 import { cn } from "@/lib/utils";
 import {
   ACCESIBILIDAD_LABEL,
   ETIQUETA_LABEL,
   MODO_LABEL,
-  VIAJE,
   type Accesibilidad,
   type Acceso,
   type Etiqueta,
   type Modo,
   type TramoHorario,
 } from "@/lib/viaje";
+import lineaC3 from "@/assets/linea-C3.svg";
 
 const ETIQUETA_CLASS: Record<Etiqueta, string> = {
   rapida: "bg-foreground text-background",
@@ -36,7 +37,9 @@ const ETIQUETA_CLASS: Record<Etiqueta, string> = {
 
 export function EtiquetaBadge({ etiqueta }: { etiqueta: Etiqueta }) {
   return (
-    <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", ETIQUETA_CLASS[etiqueta])}>
+    <span
+      className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", ETIQUETA_CLASS[etiqueta])}
+    >
       {ETIQUETA_LABEL[etiqueta]}
     </span>
   );
@@ -51,7 +54,12 @@ const ACC = {
 export function AccesibilidadBadge({ estado }: { estado: Accesibilidad }) {
   const { icon: Icon, cls } = ACC[estado];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", cls)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+        cls,
+      )}
+    >
       <Icon className="size-3.5" aria-hidden />
       {ACCESIBILIDAD_LABEL[estado]}
     </span>
@@ -65,7 +73,13 @@ const ACCESO = {
 } as const;
 
 /** Ascensores y accesos, cada uno con su estado: confirmado, sin información o barrera. */
-export function AccesosLista({ accesos, className }: { accesos: readonly Acceso[]; className?: string }) {
+export function AccesosLista({
+  accesos,
+  className,
+}: {
+  accesos: readonly Acceso[];
+  className?: string;
+}) {
   return (
     <ul className={cn("space-y-1.5 text-sm", className)}>
       {accesos.map((a) => {
@@ -98,17 +112,33 @@ export function ModoIcon({ modo, className }: { modo: Modo; className?: string }
   return <Icon className={className} aria-hidden />;
 }
 
-/** Identificador de la línea C3, en burdeos. */
-export function LineaBadge({ className }: { className?: string }) {
+/** Pastilla oficial de la línea C-3 de Cercanías Madrid (Wikimedia Commons, CC0). */
+export function LineaBadge({
+  className,
+  linea = "C3",
+}: {
+  className?: string;
+  linea?: string | undefined;
+}) {
+  if (linea !== "C3") {
+    // Otras líneas (regionales, C4…): pastilla de texto hasta tener su símbolo oficial.
+    return (
+      <span
+        className={cn(
+          "inline-flex h-5 shrink-0 items-center rounded-md bg-foreground px-1.5 text-xs font-bold text-background",
+          className,
+        )}
+      >
+        {linea}
+      </span>
+    );
+  }
   return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center rounded-md bg-brand-deep px-1.5 py-0.5 text-xs font-extrabold text-white",
-        className,
-      )}
-    >
-      {VIAJE.linea}
-    </span>
+    <img
+      src={lineaC3}
+      alt="Línea C3"
+      className={cn("inline-block h-5 w-auto shrink-0", className)}
+    />
   );
 }
 
@@ -121,10 +151,10 @@ export function TramosBarra({ tramos }: { tramos: readonly TramoHorario[] }) {
           {i > 0 && <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />}
           <span className="sr-only">{MODO_LABEL[t.modo]}</span>
           {t.modo === "tren" ? (
-            <LineaBadge />
+            <LineaBadge linea={t.linea} />
           ) : t.modo === "bus" ? (
             <span className="inline-flex items-center gap-1 rounded-md border border-foreground/40 px-1.5 py-0.5 font-bold">
-              <Bus className="size-3.5" aria-hidden /> Bus
+              <Bus className="size-3.5" aria-hidden /> {t.linea ?? "Bus"}
             </span>
           ) : t.modo === "metro" ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-access px-1.5 py-0.5 font-bold text-white">
@@ -147,6 +177,7 @@ export function TramosBarra({ tramos }: { tramos: readonly TramoHorario[] }) {
 /** Sin incidencia no hay nada que sustituir: el tren llega a su hora. */
 export function SinIncidencia() {
   const { setIncidencia } = useDemo();
+  const { viaje: VIAJE } = useDatos();
   return (
     <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
       <CircleCheck className="mx-auto size-10 text-success" aria-hidden />
@@ -155,7 +186,10 @@ export function SinIncidencia() {
         Tu tren {VIAJE.linea} circula en hora y llega a {VIAJE.destino} a las {VIAJE.llegada}.
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <Link to="/viaje" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        <Link
+          to="/viaje"
+          className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
           Ver mi viaje
         </Link>
         <button

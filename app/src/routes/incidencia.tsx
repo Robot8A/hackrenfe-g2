@@ -1,38 +1,71 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleCheck, Route as RouteIcon, TriangleAlert } from "lucide-react";
+import { Accessibility, CircleCheck, Route as RouteIcon } from "lucide-react";
+import { useState } from "react";
 
+import { LineaBadge } from "@/components/AlternativaBits";
+import { BarraTitulo, Nuevo, Pestanas } from "@/components/Oficial";
+import { useDatos } from "@/lib/datos-context";
 import { useDemo } from "@/lib/demo-context";
-import { CONEXIONES, minutosEntre, VIAJE } from "@/lib/viaje";
+import { minutosEntre } from "@/lib/viaje";
+
+type Pestana = "lineas" | "accesibilidad" | "estaciones";
 
 export const Route = createFileRoute("/incidencia")({
   head: () => ({
     meta: [
-      { title: "Incidencia en la línea C3 | Renfe" },
+      { title: "Avisos · Línea C3 | Cercanías" },
       {
         name: "description",
-        content: "Qué ha ocurrido en la línea C3, cómo afecta a tu viaje y nueva hora estimada de llegada. Datos simulados.",
+        content:
+          "Avisos de la línea y qué significan para tu viaje, en lenguaje claro. Demo del Grupo 2.",
       },
-      { property: "og:title", content: "Incidencia en la línea C3" },
-      { property: "og:description", content: "Entiende el impacto del retraso en tu viaje. Datos simulados." },
+      { property: "og:title", content: "Avisos · Línea C3" },
+      {
+        property: "og:description",
+        content: "Entiende el impacto del aviso en tu viaje. Demo del Grupo 2.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: IncidenciaPage,
+  component: Avisos,
 });
 
-function IncidenciaPage() {
+function Avisos() {
   const { incidencia, setIncidencia } = useDemo();
+  const datos = useDatos();
+  const { viaje } = datos;
+  const [pestana, setPestana] = useState<Pestana>("lineas");
+  const accesibles = datos.coches.filter((c) => c.servicios.includes("pmr")).map((c) => c.numero);
 
-  if (!incidencia) {
-    return (
-      <div className="px-4 pt-4">
-        <h1 className="text-xl font-bold tracking-tight">Estado de la línea C3</h1>
-        <div className="mt-4 rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+  return (
+    <div className="min-h-full bg-background pb-4">
+      <BarraTitulo titulo="Avisos" cerrar="/viaje" />
+      <div className="px-4">
+        <Pestanas<Pestana>
+          etiqueta="Tipo de aviso"
+          activa={pestana}
+          onCambiar={setPestana}
+          opciones={[
+            { valor: "lineas", texto: "Líneas" },
+            { valor: "accesibilidad", texto: "Accesibilidad" },
+            { valor: "estaciones", texto: "Estaciones" },
+          ]}
+        />
+      </div>
+
+      {pestana !== "lineas" ? (
+        <p className="px-4 pt-6 text-sm text-muted-foreground">
+          {pestana === "accesibilidad"
+            ? `Sin avisos de ascensores en tu recorrido. ${accesibles.length ? `La zona accesible de tu tren está en el coche ${accesibles.join(", ")}.` : ""}`
+            : "Sin avisos en las estaciones de tu recorrido."}
+        </p>
+      ) : !incidencia ? (
+        <div className="px-4 pt-6 text-center">
           <CircleCheck className="mx-auto size-10 text-success" aria-hidden />
-          <p className="mt-3 text-base font-bold">Sin incidencias</p>
+          <p className="mt-3 text-base font-bold">Sin avisos en la línea {viaje.linea}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tu tren {VIAJE.tren} circula en hora. Llegada estimada a {VIAJE.destino} a las {VIAJE.llegada}.
+            Tu tren circula en hora. Llegada a {viaje.destino} a las {viaje.llegada}.
           </p>
           <button
             type="button"
@@ -42,102 +75,75 @@ function IncidenciaPage() {
             Simular incidencia
           </button>
         </div>
-      </div>
-    );
-  }
+      ) : (
+        <div className="space-y-5 px-4 pt-6">
+          {/* Aviso tal como lo publica hoy la app: línea + texto del operador. */}
+          <section className="border-b border-border pb-5">
+            <LineaBadge className="h-6" />
+            <p className="mt-3 text-base leading-relaxed">
+              #Mad{viaje.linea} Incidencia en {viaje.paradaActual}. Los trenes pueden sufrir
+              retrasos. Causa pendiente de confirmación.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Comunicado a las {viaje.horaActual}
+            </p>
+          </section>
 
-  return (
-    <div className="space-y-4 px-4 pt-4">
-      <section role="alert" className="overflow-hidden rounded-2xl border-2 border-primary bg-card shadow-sm">
-        <div className="flex items-center gap-3 bg-primary px-4 py-3.5 text-primary-foreground">
-          <TriangleAlert className="size-7 shrink-0" aria-hidden />
-          <div>
-            <h1 className="text-lg leading-tight font-extrabold tracking-tight uppercase">
-              Incidencia en la línea C3
-            </h1>
-            <p className="text-xs opacity-90">Comunicada a las {VIAJE.horaActual} · {VIAJE.tren}</p>
-          </div>
+          {/* Lo nuevo: qué significa ese aviso para este viajero, con su tren y su destino. */}
+          <section
+            className="rounded-3xl border-2 border-foreground bg-card p-4"
+            aria-labelledby="para-ti"
+          >
+            <h2 id="para-ti" className="flex items-center gap-2 text-base font-bold">
+              Qué significa para ti <Nuevo />
+            </h2>
+            <p className="mt-2 text-sm">
+              Tu tren de las {viaje.salida} está detenido en <b>{viaje.paradaActual}</b>. Si sigues
+              en él, llegarás a {viaje.destino} hacia las{" "}
+              <b className="text-primary tabular-nums">{viaje.llegadaConRetraso}</b>{" "}
+              <s className="text-xs text-muted-foreground tabular-nums">{viaje.llegada}</s>,{" "}
+              {viaje.retrasoMin} min más tarde. No necesitas cambiar de andén ni de coche.
+            </p>
+            {accesibles.length > 0 && (
+              <p className="mt-2 flex items-center gap-2 text-sm">
+                <Accessibility className="size-4 shrink-0 text-access" aria-hidden />
+                La zona accesible está en el coche {accesibles.join(", ")}.
+              </p>
+            )}
+            <h3 className="mt-4 text-sm font-bold">Conexiones en {viaje.destino}</h3>
+            <ul className="mt-2 space-y-2 text-sm">
+              {datos.conexiones.map((c) => {
+                const margen = minutosEntre(viaje.llegadaConRetraso, c.hora);
+                return margen < 0 ? (
+                  <li key={c.nombre} className="rounded-xl bg-warning p-3 text-warning-foreground">
+                    <span className="font-semibold">
+                      {c.nombre} ({c.hora}):
+                    </span>{" "}
+                    comprometida, sale antes de tu llegada.
+                    {c.siguiente ? ` Siguiente previsto a las ${c.siguiente}.` : ""}
+                  </li>
+                ) : (
+                  <li key={c.nombre} className="rounded-xl bg-secondary p-3">
+                    <span className="font-semibold">
+                      {c.nombre} ({c.hora}):
+                    </span>{" "}
+                    sigue siendo posible, con {margen} minutos de margen.
+                  </li>
+                );
+              })}
+            </ul>
+            <Link
+              to="/alternativas"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 text-base font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <RouteIcon className="size-5" aria-hidden /> Ver alternativas
+            </Link>
+          </section>
+          {datos.notaIncidencia && (
+            <p className="text-[11px] text-muted-foreground">{datos.notaIncidencia}</p>
+          )}
         </div>
-        <dl className="divide-y divide-border px-4">
-          {[
-            ["Estación", VIAJE.paradaActual],
-            ["Retraso estimado", `${VIAJE.retrasoMin} minutos`],
-            ["Causa", "Pendiente de confirmación"],
-            ["Estado del servicio", `Afectado · tren detenido en ${VIAJE.paradaActual}`],
-          ].map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-3 py-2.5">
-              <dt className="text-sm text-muted-foreground">{k}</dt>
-              <dd className="text-right text-sm font-bold">{v}</dd>
-            </div>
-          ))}
-          <div className="flex items-baseline justify-between gap-3 py-2.5">
-            <dt className="text-sm text-muted-foreground">Nueva llegada estimada</dt>
-            <dd className="text-right whitespace-nowrap tabular-nums">
-              <span className="text-2xl font-extrabold text-primary">{VIAJE.llegadaConRetraso}</span>{" "}
-              <span className="text-xs text-muted-foreground">
-                antes <s>{VIAJE.llegada}</s>
-              </span>
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <div>
-          <h2 className="text-sm font-bold">Qué ha ocurrido</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tu tren está detenido en {VIAJE.paradaActual}. La causa está pendiente de confirmación; te avisaremos en
-            cuanto se conozca.
-          </p>
-        </div>
-        <div>
-          <h2 className="text-sm font-bold">Cómo afecta a tu viaje</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Si sigues en este tren llegarás a {VIAJE.destino} a las {VIAJE.llegadaConRetraso}, {VIAJE.retrasoMin}{" "}
-            minutos más tarde. No necesitas cambiar de andén ni de coche.
-          </p>
-        </div>
-        <div>
-          <h2 className="text-sm font-bold">Conexiones en {VIAJE.destino}</h2>
-          <ul className="mt-2 space-y-2 text-sm">
-            {CONEXIONES.map((c) => {
-              const margen = minutosEntre(VIAJE.llegadaConRetraso, c.hora);
-              return margen < 0 ? (
-                <li key={c.nombre} className="rounded-xl bg-warning p-3 text-warning-foreground">
-                  <span className="font-semibold">
-                    {c.nombre} ({c.hora}):
-                  </span>{" "}
-                  comprometida, sale antes de tu llegada.
-                  {c.siguiente ? ` Siguiente previsto a las ${c.siguiente}.` : ""}
-                </li>
-              ) : (
-                <li key={c.nombre} className="rounded-xl bg-secondary p-3">
-                  <span className="font-semibold">
-                    {c.nombre} ({c.hora}):
-                  </span>{" "}
-                  sigue siendo posible, con {margen} minutos de margen.
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-2 text-xs text-muted-foreground">Conexiones simuladas para la demostración.</p>
-        </div>
-      </section>
-
-      <Link
-        to="/alternativas"
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 text-base font-semibold text-primary-foreground hover:bg-primary/90"
-      >
-        <RouteIcon className="size-5" aria-hidden /> Buscar alternativas
-      </Link>
-
-      <button
-        type="button"
-        onClick={() => setIncidencia(false)}
-        className="w-full rounded-full border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
-      >
-        Restablecer simulación
-      </button>
+      )}
     </div>
   );
 }
