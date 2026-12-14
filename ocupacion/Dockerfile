@@ -5,6 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY api/ api/
 COPY alternativas/ alternativas/
+COPY web/ web/
 COPY generar_ocupacion.py ./
 COPY config/ config/
 COPY fuentes/ fuentes/
