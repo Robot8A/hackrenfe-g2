@@ -5,3 +5,5 @@ data/
 config.yml
 # secrets (NAP_API_KEY)
 .env
+# import log
+import.log

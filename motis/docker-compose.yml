@@ -45,3 +45,19 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
+
+  # API de ocupación del Grupo 2 (ocupación estimada de los Civia + coche accesible + mensajes
+  # claros). Enriquece las rutas de MOTIS: GET http://localhost:8000/v1/plan?fromPlace=…&toPlace=…
+  # Los datos (ocupacion_tren_<fecha>.parquet) se generan con ../ocupacion/generar_ocupacion.py;
+  # indica la carpeta de datos en G2_DATA (en .env).
+  ocupacion:
+    build: ../ocupacion
+    environment:
+      MOTIS_URL: http://motis:8080
+    # G2_DATA: carpeta con ocupacion/ (ocupación por día), gtfs/<feed>/gtfs.zip (CRTM) y
+    # repo-g2/data/renfe-*/static/ (snapshots de Renfe) para /v1/alternativas.
+    volumes: ["${G2_DATA:-../data}:/data:ro"]
+    ports: ["8000:8000"]
+    depends_on: [motis]
+    restart: unless-stopped
+
