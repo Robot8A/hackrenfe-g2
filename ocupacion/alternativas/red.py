@@ -57,6 +57,7 @@ class Red:
     viajes: list[dict] = field(default_factory=list)  # por viaje: paradas[], llegadas[], salidas[], meta
     salidas_por_parada: dict[int, list] = field(default_factory=dict)  # idx → [(salida, viaje, pos)] ordenado
     a_pie: dict[int, list] = field(default_factory=dict)               # idx → [(idx2, metros)]
+    avisos: list[str] = field(default_factory=list)                    # datos que faltan ese día
 
 
 # ----------------------------------------------------------------------------- lectura
@@ -74,6 +75,8 @@ def _leer_csv(z: zipfile.ZipFile, nombre: str, **kw) -> pd.DataFrame:
 def _segundos(s: pd.Series) -> np.ndarray:
     if pd.api.types.is_timedelta64_dtype(s):
         return s.dt.total_seconds().fillna(-1).astype(int).to_numpy()
+    if len(s) == 0:  # p. ej. un feed sin viajes ese día dentro del corredor
+        return np.full(0, -1)
     p = s.astype(str).str.split(":", expand=True)
     ok = p[0].str.len() > 0
     out = np.full(len(s), -1)
@@ -205,8 +208,13 @@ def construir(fecha: str, usar_cache: bool = True) -> Red:
     if usar_cache and cache.exists():
         return pickle.loads(cache.read_bytes())
     d = date.fromisoformat(fecha)
-    feeds = [_feed_renfe("renfe-cercanias", "cercanias", d, True),
-             _feed_renfe("renfe-mdldav", "regional", d, False)]
+    avisos = []
+    feeds = [_feed_renfe("renfe-cercanias", "cercanias", d, True)]
+    try:
+        feeds.append(_feed_renfe("renfe-mdldav", "regional", d, False))
+    except FileNotFoundError:
+        # El agregador empezó a guardar el GTFS de regionales el 10 dic: antes no hay horario.
+        avisos.append("Sin horario de trenes regionales para este día: no se incluyen en las alternativas.")
     feeds += [_feed_crtm(tag, modo, d, ref) for tag, (modo, ref) in FEEDS_CRTM.items()]
 
     filas_paradas, gid2idx, viajes = [], {}, []
@@ -248,7 +256,7 @@ def construir(fecha: str, usar_cache: bool = True) -> Red:
                 etiqueta_horario=ETIQUETA_HORARIO.get(modo, "REAL (GTFS publicado)"), version=version,
             ))
     paradas = pd.DataFrame(filas_paradas)
-    red = Red(fecha=fecha, paradas=paradas, viajes=viajes)
+    red = Red(fecha=fecha, paradas=paradas, viajes=viajes, avisos=avisos)
     _indexar(red)
     cache.write_bytes(pickle.dumps(red))
     return red

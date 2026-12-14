@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Viajar con más información · Grupo 2</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="saltar" href="#resultados">Saltar a los resultados</a>
+  <header class="cabecera">
+    <h1>Viajar con más información</h1>
+    <p>Ocupación de los trenes y alternativas ante incidencias · Prototipo del Grupo 2 · Cercanías C3 desde Madrid-Atocha</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="t-exp">
+      <h2 id="t-exp">Experimentos preparados</h2>
+      <p class="ayuda">Casos reales de la semana del 7 al 14 de diciembre y escenarios simulados. Pulsa uno para cargarlo.</p>
+      <ul id="experimentos" class="experimentos"></ul>
+    </section>
+
+    <form id="form" class="panel" aria-labelledby="t-form">
+      <h2 id="t-form">O configura tu propio experimento</h2>
+      <div class="rejilla">
+        <label>Origen
+          <select name="origen"><option value="18000">Madrid-Atocha Cercanías</option></select>
+        </label>
+        <label>Destino
+          <select name="destino">
+            <option value="60200">Aranjuez</option>
+            <option value="60105">Ciempozuelos</option>
+            <option value="60104">Valdemoro</option>
+            <option value="60103">Pinto</option>
+            <option value="60102">Getafe-Industrial</option>
+          </select>
+        </label>
+        <label>Día
+          <select name="fecha" id="fecha"></select>
+        </label>
+        <label>Hora a la que quieres salir
+          <input type="time" name="hora" value="16:00" required>
+        </label>
+      </div>
+      <fieldset>
+        <legend>¿Cómo viajas?</legend>
+        <label class="opcion"><input type="radio" name="perfil" value="estandar" checked> Sin necesidades especiales</label>
+        <label class="opcion"><input type="radio" name="perfil" value="silla"> Silla de ruedas o movilidad reducida</label>
+      </fieldset>
+      <fieldset>
+        <legend>Incidencia</legend>
+        <label class="opcion"><input type="radio" name="incidencia" value="real" checked> Las incidencias reales de ese día <span class="etq etq-real">REAL</span></label>
+        <label class="opcion"><input type="radio" name="incidencia" value="corte"> Simular un corte de la línea <span class="etq etq-simulado">SIMULADO</span></label>
+        <div class="rejilla corte" id="corte-campos" hidden>
+          <label>Línea cortada
+            <select name="corte_linea"><option>C3</option><option>C4a</option><option>C4b</option><option>C5</option></select>
+          </label>
+          <label>Desde <input type="time" name="corte_desde" value="15:30"></label>
+          <label>Hasta <input type="time" name="corte_hasta" value="18:30"></label>
+        </div>
+      </fieldset>
+      <button type="submit">Ver el viaje</button>
+    </form>
+
+    <p id="estado" class="estado" role="status" aria-live="polite"></p>
+    <section id="resultados" tabindex="-1" aria-label="Resultados"></section>
+  </main>
+
+  <footer class="pie">
+    <p>Origen de los datos: Renfe Operadora (CC-BY-4.0) y CRTM. La ocupación es una <strong>estimación</strong> del Grupo 2:
+      Renfe no publica la ocupación real de los trenes. Solo se estima en los trenes Civia.</p>
+    <p class="leyenda">
+      <span class="etq etq-real">REAL</span> dato publicado por el operador ·
+      <span class="etq etq-estimado">ESTIMADO</span> calculado por nosotros ·
+      <span class="etq etq-simulado">SIMULADO</span> solo para la demo
+    </p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
