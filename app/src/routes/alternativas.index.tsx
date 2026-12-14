@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Accessibility, ArrowRight, CircleCheck, Clock, Info } from "lucide-react";
+import { Accessibility, ArrowRight, ChevronDown, CircleCheck, Clock, Info } from "lucide-react";
 
 import {
   AccesibilidadBadge,
@@ -108,7 +108,7 @@ function AlternativasPage() {
       <BarraTitulo titulo="Trayectos alternativos" volver="/incidencia" />
       <div className="space-y-4 px-4 pt-1">
         <div>
-          <p className="flex items-center gap-2 text-xl font-bold">
+          <p className="flex items-center gap-2 text-2xl font-bold">
             Hasta {VIAJE.destino} <Nuevo />
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -120,22 +120,32 @@ function AlternativasPage() {
           <section
             role="status"
             aria-labelledby="decision-titulo"
-            className="rounded-3xl border-2 border-primary bg-card p-4"
+            className="rounded-3xl border-2 border-[#333333] bg-card p-4"
           >
-            <h2 id="decision-titulo" className="flex items-center gap-2 text-base font-bold">
-              {datos.decision.recomendacion === "esperar"
-                ? "¿Esperar o cambiar? Espera"
-                : datos.decision.recomendacion === "cambiar"
-                  ? "¿Esperar o cambiar? Cambia"
-                  : "¿Esperar o cambiar?"}{" "}
-              <Nuevo />
+            <h2
+              id="decision-titulo"
+              className="flex items-center gap-2 text-sm font-semibold text-muted-foreground"
+            >
+              ¿Esperar o cambiar? <Nuevo />
             </h2>
-            <p className="mt-1 text-sm">{datos.decision.texto}</p>
+            {datos.decision.recomendacion !== "sin_opciones" && (
+              <p
+                className={cn(
+                  "mt-1 text-2xl font-bold",
+                  datos.decision.recomendacion === "cambiar" ? "text-primary" : "text-foreground",
+                )}
+              >
+                {datos.decision.recomendacion === "esperar"
+                  ? "Te conviene esperar"
+                  : "Te conviene cambiar"}
+              </p>
+            )}
+            <p className="mt-1 text-sm leading-relaxed">{datos.decision.texto}</p>
           </section>
         )}
 
         <div
-          className="flex flex-wrap gap-1.5"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
           role="group"
           aria-label="Filtrar por medio de transporte"
         >
@@ -146,10 +156,10 @@ function AlternativasPage() {
               aria-pressed={medio === m}
               onClick={() => setFiltro({ sinBarreras, verificada, medio: m })}
               className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-semibold transition-colors",
                 medio === m
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:border-primary/60",
+                  ? "border-[#333333] bg-card text-foreground"
+                  : "border-transparent bg-card text-foreground/80 hover:border-outline",
               )}
             >
               {m !== "todos" && <ModoIcon modo={m} className="size-3.5" />}
@@ -158,14 +168,30 @@ function AlternativasPage() {
           ))}
         </div>
 
-        <section
-          className="rounded-3xl border border-foreground/30 bg-card p-4"
-          aria-labelledby="filtro-acc"
+        <details
+          className="group rounded-3xl border border-outline bg-card px-4 py-3"
+          open={sinBarreras || verificada}
         >
-          <h2 id="filtro-acc" className="flex items-center gap-2 text-sm font-bold">
-            <Accessibility className="size-4.5 text-access" aria-hidden /> Accesibilidad
-          </h2>
-          <div className="mt-3 space-y-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex size-7 items-center justify-center rounded-[6px] bg-access text-white">
+              <Accessibility className="size-4.5" aria-hidden />
+            </span>
+            <span className="flex-1">
+              Accesibilidad
+              {(sinBarreras || verificada) && (
+                <span className="ml-2 text-xs font-medium text-info-foreground">
+                  {[sinBarreras && "sin barreras", verificada && "solo verificada"]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )}
+            </span>
+            <ChevronDown
+              className="size-5 transition-transform group-open:rotate-180"
+              aria-hidden
+            />
+          </summary>
+          <div className="mt-2 space-y-3 pb-1">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
               <label htmlFor="sw-barreras" className="min-w-0">
                 <span className="block text-sm font-semibold">Priorizar rutas sin barreras</span>
@@ -193,17 +219,13 @@ function AlternativasPage() {
               />
             </div>
           </div>
-          <p
-            role="status"
-            className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground"
-          >
-            Mostrando {lista.length} de {ALTERNATIVAS.length} alternativas para {VIAJE.paradaActual}
-            –{VIAJE.destino}
-            {ocultas > 0 && lista.length > 0
-              ? ` · ${ocultas} ${ocultas === 1 ? "oculta" : "ocultas"} por los filtros`
-              : ""}
-          </p>
-        </section>
+        </details>
+        <p role="status" className="text-xs text-muted-foreground">
+          {lista.length} de {ALTERNATIVAS.length} alternativas
+          {ocultas > 0 && lista.length > 0
+            ? ` · ${ocultas} ${ocultas === 1 ? "oculta" : "ocultas"} por los filtros`
+            : ""}
+        </p>
 
         {lista.length > 0 ? (
           <ul className="space-y-3">
@@ -281,10 +303,10 @@ function AlternativaCard({
         className={cn(
           "block rounded-3xl border bg-card p-4 transition-colors hover:border-primary",
           a.etiquetas.includes("recomendada")
-            ? "border-2 border-foreground"
+            ? "border-2 border-[#333333]"
             : a.privado
               ? "border-dashed border-foreground/50"
-              : "border-foreground/30",
+              : "border-outline",
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -293,14 +315,18 @@ function AlternativaCard({
               <EtiquetaBadge key={et} etiqueta={et} />
             ))}
             {elegida && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-ok-fuerte">
                 <CircleCheck className="size-4" aria-hidden /> Tu elección
               </span>
             )}
           </div>
           <p className="flex items-center gap-1 text-sm font-bold tabular-nums">
             <Clock className="size-4" aria-hidden /> {a.duracionMin} min
-            {a.precio && <span className="ml-1.5 rounded-md bg-warning/20 px-1.5">{a.precio}</span>}
+            {a.precio && (
+              <span className="ml-1.5 rounded-[6px] bg-warning px-1.5 text-warning-foreground">
+                {a.precio}
+              </span>
+            )}
           </p>
         </div>
 
@@ -309,7 +335,7 @@ function AlternativaCard({
           {a.operador}
         </p>
         <h3 className="mt-0.5 text-base leading-tight font-bold">{a.titulo}</h3>
-        <p className="mt-1.5 flex items-center gap-1.5 text-lg font-bold tabular-nums">
+        <p className="mt-1.5 flex items-center gap-1.5 text-2xl font-semibold tabular-nums">
           {a.salida} <ArrowRight className="size-4" aria-hidden />
           <span className="sr-only">llegada</span> {a.llegada}
         </p>

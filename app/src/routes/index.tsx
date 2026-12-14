@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
 /** Señal de «tiempo real» verde de la app oficial. */
 function SenalTiempoReal() {
   return (
-    <span className="text-success" aria-label="Tiempo real">
+    <span className="text-ok-fuerte" aria-label="Tiempo real">
       <svg viewBox="0 0 12 16" className="h-4 w-3" aria-hidden>
         <path
           d="M7 2 Q2 8 7 14"
@@ -225,7 +225,7 @@ function TarjetaTrayecto({ s }: { s: SalidaResumen }) {
   );
   const clase = cn(
     "block rounded-3xl border bg-card p-4",
-    s.esElTuyo ? "border-2 border-foreground hover:border-primary" : "border-foreground/30",
+    s.esElTuyo ? "border-2 border-foreground hover:border-primary" : "border-outline",
   );
   return (
     <li>

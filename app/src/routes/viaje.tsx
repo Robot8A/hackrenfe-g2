@@ -70,7 +70,7 @@ function EnVivo() {
             {incidencia ? (
               <ChipRetraso minutos={viaje.retrasoMin} />
             ) : (
-              <span className="rounded-md bg-success/12 px-2 py-1 text-xs font-bold text-success">
+              <span className="rounded-md bg-success/12 px-2 py-1 text-xs font-bold text-ok-fuerte">
                 En hora
               </span>
             )}
@@ -298,7 +298,7 @@ function Ocupacion() {
 
       {masLibre && (
         <p className="rounded-2xl border border-success/30 bg-success/8 p-3 text-sm">
-          <span className="font-semibold text-success">
+          <span className="font-semibold text-ok-fuerte">
             Hay más espacio en el coche {masLibre.numero}.
           </span>{" "}
           {distancia === 0

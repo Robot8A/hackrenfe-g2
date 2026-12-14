@@ -39,7 +39,7 @@ function Avisos() {
   const accesibles = datos.coches.filter((c) => c.servicios.includes("pmr")).map((c) => c.numero);
 
   return (
-    <div className="min-h-full bg-background pb-4">
+    <div className="min-h-[calc(100dvh-2.5rem)] bg-background pb-4">
       <BarraTitulo titulo="Avisos" cerrar="/viaje" />
       <div className="px-4">
         <Pestanas<Pestana>
@@ -62,7 +62,7 @@ function Avisos() {
         </p>
       ) : !incidencia ? (
         <div className="px-4 pt-6 text-center">
-          <CircleCheck className="mx-auto size-10 text-success" aria-hidden />
+          <CircleCheck className="mx-auto size-10 text-ok-fuerte" aria-hidden />
           <p className="mt-3 text-base font-bold">Sin avisos en la línea {viaje.linea}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Tu tren circula en hora. Llegada a {viaje.destino} a las {viaje.llegada}.

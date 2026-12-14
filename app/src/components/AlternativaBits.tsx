@@ -27,13 +27,12 @@ import {
   type Modo,
   type TramoHorario,
 } from "@/lib/viaje";
-import lineaC3 from "@/assets/linea-C3.svg";
 
 const ETIQUETA_CLASS: Record<Etiqueta, string> = {
   rapida: "bg-foreground text-background",
   recomendada: "bg-primary text-primary-foreground",
   adaptada: "bg-access text-white",
-  "menos-transbordos": "bg-success/15 text-success",
+  "menos-transbordos": "bg-success/15 text-ok-fuerte",
 };
 
 export function EtiquetaBadge({ etiqueta }: { etiqueta: Etiqueta }) {
@@ -114,7 +113,24 @@ export function ModoIcon({ modo, className }: { modo: Modo; className?: string }
   return <Icon className={className} aria-hidden />;
 }
 
-/** Pastilla oficial de la línea C-3 de Cercanías Madrid (Wikimedia Commons, CC0). */
+// Colores de línea medidos en la app oficial de Cercanías (C3, C4a/C4b, C9 y C8b). El resto de
+// líneas se pinta en gris oscuro hasta tener su color confirmado: mejor neutro que inventado.
+const COLOR_LINEA: Record<string, string> = {
+  C3: "#952585",
+  C4: "#2c2a86",
+  C4a: "#2c2a86",
+  C4b: "#2c2a86",
+  C9: "#936037",
+  C8: "#868584",
+  C8a: "#868584",
+  C8b: "#868584",
+};
+
+export function colorLinea(linea: string | undefined): string {
+  return COLOR_LINEA[linea ?? "C3"] ?? "#333333";
+}
+
+/** Pastilla de línea como en la app oficial: rectángulo redondeado del color de la línea. */
 export function LineaBadge({
   className,
   linea = "C3",
@@ -122,25 +138,18 @@ export function LineaBadge({
   className?: string;
   linea?: string | undefined;
 }) {
-  if (linea !== "C3") {
-    // Otras líneas (regionales, C4…): pastilla de texto hasta tener su símbolo oficial.
-    return (
-      <span
-        className={cn(
-          "inline-flex h-5 shrink-0 items-center rounded-md bg-foreground px-1.5 text-xs font-bold text-background",
-          className,
-        )}
-      >
-        {linea}
-      </span>
-    );
-  }
+  const color = colorLinea(linea);
   return (
-    <img
-      src={lineaC3}
-      alt="Línea C3"
-      className={cn("inline-block h-5 w-auto shrink-0", className)}
-    />
+    <span
+      className={cn(
+        "inline-flex h-6 shrink-0 items-center rounded-[5px] px-1.5 text-sm leading-none font-semibold text-white",
+        className,
+      )}
+      style={{ backgroundColor: color }}
+    >
+      <span className="sr-only">Línea </span>
+      {linea}
+    </span>
   );
 }
 
@@ -167,7 +176,7 @@ export function TramosBarra({ tramos }: { tramos: readonly TramoHorario[] }) {
               <CarTaxiFront className="size-3.5" aria-hidden /> Taxi
             </span>
           ) : t.modo === "bici" ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-success/15 px-1.5 py-0.5 font-bold text-success">
+            <span className="inline-flex items-center gap-1 rounded-md bg-success/15 px-1.5 py-0.5 font-bold text-ok-fuerte">
               <Bike className="size-3.5" aria-hidden /> BiciMAD
             </span>
           ) : (
@@ -186,7 +195,7 @@ export function SinIncidencia() {
   const { viaje: VIAJE } = useDatos();
   return (
     <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
-      <CircleCheck className="mx-auto size-10 text-success" aria-hidden />
+      <CircleCheck className="mx-auto size-10 text-ok-fuerte" aria-hidden />
       <p className="mt-3 text-base font-bold">No necesitas alternativas</p>
       <p className="mt-1 text-sm text-muted-foreground">
         Tu tren {VIAJE.linea} circula en hora y llega a {VIAJE.destino} a las {VIAJE.llegada}.

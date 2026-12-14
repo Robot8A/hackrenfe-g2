@@ -37,7 +37,7 @@ export function Pictograma({ nivel, className }: { nivel: NivelOcupacion; classN
 
 const SERVICIO_ICON = {
   pmr: { icon: Accessibility, cls: "text-access" },
-  bici: { icon: Bike, cls: "text-success" },
+  bici: { icon: Bike, cls: "text-ok-fuerte" },
 } as const;
 
 export function ServicioIcon({ servicio, className }: { servicio: Servicio; className?: string }) {

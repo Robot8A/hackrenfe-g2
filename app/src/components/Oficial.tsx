@@ -2,7 +2,7 @@
 // borde, botones circulares, etiquetas de color). Lo que aporta el Grupo 2 se marca con <Nuevo />,
 // para que se vea como una mejora de la app actual y no como una app distinta.
 import { Link } from "@tanstack/react-router";
-import { Accessibility, ArrowLeft, Clock, Sparkles, X } from "lucide-react";
+import { Accessibility, ArrowLeft, Clock, Info, Sparkles, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Pictograma } from "@/components/TrainOccupancy";
@@ -32,7 +32,7 @@ export function BarraTitulo({
       ) : (
         <span />
       )}
-      <h1 className="truncate text-center text-base font-semibold">{titulo}</h1>
+      <h1 className="truncate text-center text-lg font-semibold">{titulo}</h1>
       {cerrar ? (
         <Link to={cerrar} className={circulo} aria-label="Cerrar">
           <X className="size-5" aria-hidden />
@@ -68,7 +68,7 @@ export function Nuevo({
 /** Chip «accesible» azul, como en la app oficial. */
 export function ChipAccesible({ texto }: { texto?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md bg-access px-1.5 py-1 text-xs font-semibold text-white">
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-access px-1.5 py-1 text-xs font-semibold text-white">
       <Accessibility className="size-4" aria-hidden />
       {texto ? (
         <span className="border-l border-white/50 pl-1.5">{texto}</span>
@@ -82,7 +82,7 @@ export function ChipAccesible({ texto }: { texto?: string }) {
 /** Chip de retraso beige con reloj («+24 min»), como en En Vivo. */
 export function ChipRetraso({ minutos }: { minutos: number }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-warning px-2 py-1 text-xs font-bold text-warning-foreground tabular-nums">
+    <span className="inline-flex items-center gap-1 rounded-[8px] bg-warning px-2 py-1 text-sm font-semibold text-warning-foreground tabular-nums">
       <Clock className="size-3.5" aria-hidden />+ {minutos} min
     </span>
   );
@@ -107,7 +107,7 @@ export function ChipOcupacion({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-xs font-semibold",
         TINT[nivel],
         className,
       )}
@@ -121,9 +121,7 @@ export function ChipOcupacion({
 /** Tarjeta blanca con borde gris redondeado, la base de la app oficial. */
 export function Tarjeta({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-3xl border border-foreground/30 bg-card p-4", className)}>
-      {children}
-    </div>
+    <div className={cn("rounded-3xl border border-outline bg-card p-4", className)}>{children}</div>
   );
 }
 
@@ -140,7 +138,7 @@ export function Pestanas<T extends string>({
   etiqueta: string;
 }) {
   return (
-    <div role="tablist" aria-label={etiqueta} className="flex rounded-full bg-secondary p-1">
+    <div role="tablist" aria-label={etiqueta} className="flex rounded-full bg-secondary p-1.5">
       {opciones.map((o) => (
         <button
           key={o.valor}
@@ -151,13 +149,37 @@ export function Pestanas<T extends string>({
           className={cn(
             "flex-1 rounded-full border-2 px-3 py-2 text-sm font-semibold transition-colors",
             activa === o.valor
-              ? "border-foreground bg-background"
+              ? "border-[#333333] bg-background"
               : "border-transparent text-foreground/80",
           )}
         >
           {o.texto}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Andén, como el «Vía 1» azul claro de la app oficial. */
+export function ChipVia({ via }: { via: string | number }) {
+  return (
+    <span className="inline-flex items-center rounded-[6px] bg-info px-2 py-0.5 text-sm font-medium text-info-foreground">
+      Vía {via}
+    </span>
+  );
+}
+
+/** Aviso informativo azul claro con icono (p. ej. «Se están mostrando trayectos…»). */
+export function AvisoInfo({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "flex items-start gap-3 rounded-2xl bg-info px-4 py-3 text-sm text-foreground",
+        className,
+      )}
+    >
+      <Info className="mt-0.5 size-4 shrink-0 text-info-foreground" aria-hidden />
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

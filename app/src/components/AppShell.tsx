@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="flex-1 pb-28">{children}</main>
 
         <nav aria-label="Navegación principal" className="sticky bottom-3 z-30 mx-3">
-          <div className="grid grid-cols-5 rounded-full border-2 border-foreground/80 bg-background p-1 shadow-lg">
+          <div className="grid grid-cols-5 rounded-full border-2 border-[#333333] bg-background p-1 shadow-lg">
             {NAV.map((item) => {
               const Icon = item.icon;
               if (!("to" in item)) {
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.label}
                     aria-disabled="true"
                     title="No incluido en la demo"
-                    className="flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium text-foreground/45"
+                    className="flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium text-[#333333]/45"
                   >
                     <Icon className="size-5" aria-hidden />
                     {item.label}
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-current={activo ? "page" : undefined}
                   className={cn(
                     "relative flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold",
-                    activo ? "bg-secondary text-foreground" : "text-foreground/80",
+                    activo ? "bg-nav-activo text-foreground" : "text-[#333333]",
                   )}
                 >
                   <Icon className={cn("size-5", activo && "text-primary")} aria-hidden />

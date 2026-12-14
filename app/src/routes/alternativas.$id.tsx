@@ -5,6 +5,7 @@ import {
   AccesibilidadBadge,
   AccesosLista,
   EtiquetaBadge,
+  colorLinea,
   LineaBadge,
   ModoIcon,
   SinIncidencia,
@@ -137,23 +138,40 @@ function DetallePage() {
                   className={cn(
                     "absolute top-6 bottom-0 left-[calc(3.5rem+0.75rem-1.5px)]",
                     t.modo === "tren"
-                      ? "w-[3px] bg-brand-deep"
+                      ? "w-[3px]"
                       : t.modo === "metro"
                         ? "w-[3px] bg-access"
                         : t.modo === "taxi"
-                          ? "w-[3px] bg-warning"
+                          ? "w-[3px] bg-warning-foreground"
                           : t.modo === "bici"
-                            ? "w-[3px] bg-success"
+                            ? "w-[3px] bg-ok-fuerte"
                             : t.modo === "bus"
                               ? "w-[3px] bg-foreground"
                               : "border-l-[3px] border-dotted border-muted-foreground",
                   )}
+                  style={t.modo === "tren" ? { backgroundColor: colorLinea(t.linea) } : undefined}
                   aria-hidden
                 />
-                <p className="text-right text-sm leading-6 font-bold tabular-nums">{t.inicio}</p>
+                {/* Como en la app oficial: la hora de subir al tren va en un recuadro del color
+                    de la línea; el resto de horas, en texto normal. */}
+                <p className="text-right text-sm leading-6 font-bold tabular-nums">
+                  {t.modo === "tren" ? (
+                    <span
+                      className="rounded-[6px] px-1 py-0.5 text-white"
+                      style={{ backgroundColor: colorLinea(t.linea) }}
+                    >
+                      {t.inicio}
+                    </span>
+                  ) : (
+                    t.inicio
+                  )}
+                </p>
                 <span className="relative z-10 flex size-6 items-center justify-center rounded-full bg-background">
                   {t.modo === "tren" ? (
-                    <LineaBadge className="h-3" linea={t.linea} />
+                    <LineaBadge
+                      className="size-7 justify-center rounded-full px-0 text-[11px]"
+                      linea={t.linea}
+                    />
                   ) : (
                     <ModoIcon modo={t.modo} className="size-4" />
                   )}
@@ -194,7 +212,7 @@ function DetallePage() {
             role="status"
             className="rounded-2xl border border-success/30 bg-success/8 p-4 text-center"
           >
-            <p className="flex items-center justify-center gap-2 text-base font-bold text-success">
+            <p className="flex items-center justify-center gap-2 text-base font-bold text-ok-fuerte">
               <CircleCheck className="size-5" aria-hidden /> Ruta seleccionada
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -209,13 +227,16 @@ function DetallePage() {
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setRutaElegida(a.id)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 text-base font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            <Rocket className="size-5" aria-hidden /> Iniciar trayecto
-          </button>
+          // Fijo sobre la barra inferior, como «Iniciar trayecto» en la app oficial.
+          <div className="sticky bottom-0 z-20 -mx-4 -mb-24 border-t border-border bg-background px-4 pt-3 pb-24">
+            <button
+              type="button"
+              onClick={() => setRutaElegida(a.id)}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 text-base font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Rocket className="size-5" aria-hidden /> Iniciar trayecto
+            </button>
+          </div>
         )}
       </div>
     </div>
