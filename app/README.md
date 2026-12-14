@@ -1,29 +1,38 @@
-# Welcome to your Lovable project
+# app · Web móvil del Grupo 2
 
-This project was built with [Lovable](https://lovable.dev).
+Frontend de la demo: una capa sobre la app oficial de Cercanías que explica qué significa una
+incidencia para tu viaje y qué alternativas tienes. La visión general, la arquitectura y las
+capturas están en el [README principal](../README.md); el guion de la demo, en [DEMO.md](DEMO.md).
 
-## Build with Lovable
+## Comandos
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Instala las dependencias (también vale `bun install`) |
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Compilación de producción (`NITRO_PRESET=vercel` para Vercel) |
+| `npm test` | Pruebas con Vitest |
+| `npm run lint` | ESLint |
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Configuración (`.env.local`)
 
-## Development
+| Variable | Valor | Efecto |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8020` | Usa la API FastAPI de `../ocupacion` |
+| `VITE_API_URL` | `/demo-api` | Modo autónomo: instantánea de `public/demo-api/` y mapa por `/api/vivo` |
+| *(sin definir)* | | Datos simulados de ejemplo |
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Ver [`.env.example`](.env.example) para el resto de variables del escenario.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Pantallas (`src/routes/`)
 
-## Built with
+| Ruta | Pantalla |
+|---|---|
+| `/` | Viajar: búsqueda, viajes de ejemplo y trayectos recomendados |
+| `/viaje` | En Vivo: tu tren, aviso en lenguaje claro y ocupación por coche |
+| `/incidencia` | Avisos: texto original y «Qué significa para ti» |
+| `/alternativas`, `/alternativas/$id` | «¿Esperar o cambiar?», alternativas y detalle paso a paso |
+| `/mapa` | Mapa en vivo de Cercanías Madrid |
+| `/api/vivo` | Ruta de servidor: trenes en vivo desde el GTFS-RT de Renfe |
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Origen de los datos: Renfe Operadora (CC-BY-4.0) · CRTM · © OpenStreetMap.

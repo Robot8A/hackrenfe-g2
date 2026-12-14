@@ -481,16 +481,13 @@ def dia(origen: str = "18000", destino: str = "60200", fecha: str = "2026-12-11"
                        salidas=out, trazabilidad=trazabilidad(fecha)))
 
 
-# ----------------------------------------------------------------------------- web
+# ----------------------------------------------------------------------------- inicio
 from fastapi.responses import RedirectResponse  # noqa: E402
-from fastapi.staticfiles import StaticFiles  # noqa: E402
-
-app.mount("/app", StaticFiles(directory=AQUI.parent / "web", html=True), name="web")
 
 
 @app.get("/", include_in_schema=False)
 def inicio():
-    return RedirectResponse("/app/")
+    return RedirectResponse("/docs")
 
 
 # Mapa en tiempo real de Cercanías Madrid (posiciones y retrasos REALES de Renfe): api/mapa.py

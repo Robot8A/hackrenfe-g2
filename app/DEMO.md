@@ -73,7 +73,7 @@ cd app && bun install && bun dev                                               #
    Para llevarlo al proyecto de Lovable: `git diff HEAD~1 -- app/` en esta rama da el parche sobre el código original.
 3. Grabación: navegador en modo móvil (390×844).
 
-Sin `VITE_API_URL`, la app sigue funcionando sin red con los datos simulados. Así se mantiene la regla de AGENTS.md: la demo en directo no depende de la red.
+Sin `VITE_API_URL`, la app sigue funcionando sin red con los datos simulados. Así la demo en directo no depende de la red.
 
 ## Guion del vídeo (≈ 1 min 30 s)
 
