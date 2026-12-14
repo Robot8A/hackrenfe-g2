@@ -35,7 +35,7 @@ OBSOLETO_S = 120
 MADRID = ZoneInfo("Europe/Madrid")
 BBOX = (39.85, -4.45, 41.0, -2.95)  # núcleo de Madrid (lat_min, lon_min, lat_max, lon_max)
 
-DATA = Path(os.environ.get("G2_DATA", Path(__file__).resolve().parents[3] / "data"))
+DATA = Path(os.environ.get("G2_DATA", Path(__file__).resolve().parents[2] / "data"))
 STATIC = DATA / "repo-g2" / "data" / "renfe-cercanias" / "static"
 CACHE = DATA / "mapa"
 FUENTE = "Origen de los datos: Renfe Operadora (GTFS-RT de Cercanías)"
