@@ -355,9 +355,25 @@ from alternativas import planificador as _plan  # noqa: E402
 from alternativas.red import construir as _construir  # noqa: E402
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=12)
 def _red(fecha: str):
     return _construir(fecha)
+
+
+def _precargar():
+    """Construye en segundo plano las redes de los días de los experimentos (la primera vez tarda ~30 s por día)."""
+    import threading
+    dias = os.environ.get("RED_PRECARGA", "2026-12-11,2026-12-14,2026-12-10,2026-12-09,2026-12-12,2026-12-08,2026-12-22")
+    def run():
+        for f in filter(None, dias.split(",")):
+            try:
+                _red(f.strip())
+            except Exception as e:  # noqa: BLE001 — un día sin datos no debe tumbar la API
+                print(f"[precarga] {f}: {e}", flush=True)
+    threading.Thread(target=run, daemon=True).start()
+
+
+_precargar()
 
 
 def _gid(x: str) -> str:
@@ -406,6 +422,7 @@ def alternativas(origen: str = "18000", destino: str = "60200", fecha: str = "20
         origen=origen, destino=destino, fecha=fecha, hora=hora, perfil=perfil,
         incidencias="REAL (cancelaciones y retrasos de Cercanías del GTFS-RT capturado)",
         corte=corte_info, aviso_accesibilidad=_plan.aviso_perfil(ops, perfil), opciones=ops,
+        avisos_datos=getattr(red, "avisos", []),
         algoritmo="Dijkstra dependiente del tiempo sobre paradas (viajes con horario + transbordos a pie ≤ 400 m)",
         fuente=_plan.FUENTE,
     ))
@@ -425,3 +442,38 @@ def estado_vivo():
 
 
 vivo.arrancar()  # hilo de fondo; OCUPACION_VIVO=0 lo desactiva
+
+# ----------------------------------------------------------------------------- día completo
+@app.get("/v1/dia")
+def dia(origen: str = "18000", destino: str = "60200", fecha: str = "2026-12-11"):
+    """Todas las salidas directas del día entre origen y destino, con su ocupación (para comparar horas y días)."""
+    origen, destino = sin_tag(origen), sin_tag(destino)
+    d = tren(fecha)
+    s = salidas_df(fecha, origen, "00:00", destino)
+    seq_dest = d[d.stop_id == destino].set_index("trip_id").stop_sequence
+    out = []
+    for r in s.itertuples():
+        v = d[(d.trip_id == r.trip_id) & (d.stop_sequence >= r.stop_sequence) & (d.stop_sequence < seq_dest[r.trip_id])]
+        peor = v.ocupacion_pct.max() if v.ocupacion_pct.notna().any() else None
+        llega = d[(d.trip_id == r.trip_id) & (d.stop_id == destino)].hora_programada.iloc[0]
+        ret = round(r.retraso_tipico_s / 60) if pd.notna(r.retraso_tipico_s) else 0
+        out.append(dict(
+            trip_id=r.trip_id, linea=r.linea, hora=r.hora_programada, llegada=llega, retraso_min=ret,
+            cancelado=bool(r.cancelado), con_dato=bool(r.con_dato_ocupacion), modelo=r.modelo,
+            ocupacion_pct=r.ocupacion_pct, peor_tramo_pct=peor,
+            nivel=NIVEL_SBB.get(r.occupancy_status), texto=r.ocupacion_texto,
+        ))
+    return limpio(dict(origen=origen, destino=destino, fecha=fecha, tipo_dia=informe(fecha).get("tipo_dia"),
+                       salidas=out, trazabilidad=trazabilidad(fecha)))
+
+
+# ----------------------------------------------------------------------------- web
+from fastapi.responses import RedirectResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+app.mount("/app", StaticFiles(directory=AQUI.parent / "web", html=True), name="web")
+
+
+@app.get("/", include_in_schema=False)
+def inicio():
+    return RedirectResponse("/app/")
